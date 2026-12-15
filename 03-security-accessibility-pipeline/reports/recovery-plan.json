@@ -1,0 +1,158 @@
+{
+  "disclaimer": "Capability demo.",
+  "methodology": "Demo recovery tiers are illustrative: Mission-essential RTO 4 hours and RPO 1 hour, Important RTO 24 hours and RPO 4 hours, Deferrable RTO 72 hours and RPO 24 hours. They are not an approved business impact analysis.",
+  "sequence": [
+    {
+      "order": 1,
+      "systemId": "SYS-DIR",
+      "systemName": "Sample Identity Directory",
+      "entityId": "ENT-COAST",
+      "processName": "Issue sample public alerts",
+      "criticality": "Mission-essential",
+      "tier": 1,
+      "rtoHours": 4,
+      "rpoHours": 1,
+      "dependsOn": [],
+      "restorationSteps": [
+        "Confirm no predecessor systems are online.",
+        "Restore Windows Server 2022 at Sample Raleigh hall.",
+        "Contact vendor Sample Vendor North and staff role Sample operator.",
+        "Return Issue sample public alerts to Sample alerting lead."
+      ]
+    },
+    {
+      "order": 2,
+      "systemId": "SYS-ALERT",
+      "systemName": "Sample Alert Gateway",
+      "entityId": "ENT-COAST",
+      "processName": "Issue sample public alerts",
+      "criticality": "Mission-essential",
+      "tier": 1,
+      "rtoHours": 4,
+      "rpoHours": 1,
+      "dependsOn": [
+        "SYS-DIR"
+      ],
+      "restorationSteps": [
+        "Confirm SYS-DIR are online.",
+        "Restore Windows Server 2022 at Sample Raleigh hall.",
+        "Contact vendor Sample Vendor North and staff role Sample operator.",
+        "Return Issue sample public alerts to Sample alerting lead."
+      ]
+    },
+    {
+      "order": 3,
+      "systemId": "SYS-FORM",
+      "systemName": "'=CMD|calc",
+      "entityId": "ENT-MTN",
+      "processName": "Publish sample status",
+      "criticality": "Deferrable",
+      "tier": 3,
+      "rtoHours": 72,
+      "rpoHours": 24,
+      "dependsOn": [
+        "SYS-DIR"
+      ],
+      "restorationSteps": [
+        "Confirm SYS-DIR are online.",
+        "Restore Windows Server 2022 at Sample Asheville hall.",
+        "Contact vendor Sample Vendor North and staff role Sample communications lead.",
+        "Return Publish sample status to Sample communications lead."
+      ]
+    },
+    {
+      "order": 4,
+      "systemId": "SYS-GHOST",
+      "systemName": "Sample Ghost System",
+      "entityId": "ENT-MTN",
+      "processName": "Coordinate sample shelters",
+      "criticality": "Mission-essential",
+      "tier": 1,
+      "rtoHours": 4,
+      "rpoHours": 1,
+      "dependsOn": [
+        "SYS-DIR"
+      ],
+      "restorationSteps": [
+        "Confirm SYS-DIR are online.",
+        "Restore Windows Server 2008 at Sample Asheville hall.",
+        "Contact vendor unknown vendor and staff role Sample shelter lead.",
+        "Return Coordinate sample shelters to Sample shelter lead."
+      ]
+    },
+    {
+      "order": 5,
+      "systemId": "SYS-LIC",
+      "systemName": "Sample License Registry",
+      "entityId": "ENT-PIED",
+      "processName": "License sample facilities",
+      "criticality": "Mission-essential",
+      "tier": 1,
+      "rtoHours": 4,
+      "rpoHours": 1,
+      "dependsOn": [
+        "SYS-DIR"
+      ],
+      "restorationSteps": [
+        "Confirm SYS-DIR are online.",
+        "Restore Ubuntu 24.04 at Sample Greensboro hall.",
+        "Contact vendor Sample Vendor West and staff role Sample clerk.",
+        "Return License sample facilities to Sample licensing lead."
+      ]
+    },
+    {
+      "order": 6,
+      "systemId": "SYS-PAY",
+      "systemName": "Sample Payment Ledger",
+      "entityId": "ENT-COAST",
+      "processName": "Pay sample vendors",
+      "criticality": "Important",
+      "tier": 2,
+      "rtoHours": 24,
+      "rpoHours": 4,
+      "dependsOn": [
+        "SYS-DIR"
+      ],
+      "restorationSteps": [
+        "Confirm SYS-DIR are online.",
+        "Restore Windows Server 2012 at Sample Charlotte hall.",
+        "Contact vendor Sample Vendor East and staff role Sample accountant.",
+        "Return Pay sample vendors to Sample finance lead."
+      ]
+    }
+  ],
+  "cycles": [
+    {
+      "systemId": "SYS-CYCLE-A",
+      "systemName": "Sample Supply Node A",
+      "reason": "Not reachable in a cycle-free recovery order"
+    },
+    {
+      "systemId": "SYS-CYCLE-B",
+      "systemName": "Sample Supply Node B",
+      "reason": "Not reachable in a cycle-free recovery order"
+    },
+    {
+      "systemId": "SYS-SHELTER",
+      "systemName": "Sample Shelter Roster",
+      "reason": "Not reachable in a cycle-free recovery order"
+    }
+  ],
+  "gaps": [
+    {
+      "systemId": "SYS-GHOST",
+      "kind": "Outdated operating system",
+      "detail": "Windows Server 2008"
+    },
+    {
+      "systemId": "SYS-GHOST",
+      "kind": "Missing vendor",
+      "detail": "Vendor is blank"
+    },
+    {
+      "systemId": "SYS-PAY",
+      "kind": "Outdated operating system",
+      "detail": "Windows Server 2012"
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { once } from 'node:events';
+import { createMigrationServer } from '../src/server.mjs';
+
+test('serves the real sample migration and its quarantine reasons', async () => {
+  const server = createMigrationServer();
+  server.listen(0, '127.0.0.1');
+  await once(server, 'listening');
+  const { port } = server.address();
+  const page = await fetch(`http://127.0.0.1:${port}/`);
+  assert.match(await page.text(), /Sample of eight legacy rows/);
+  const api = await fetch(`http://127.0.0.1:${port}/api/report`);
+  const body = await api.json();
+  assert.equal(body.totalRows, 8);
+  assert.equal(body.plans.length, 2);
+  assert.equal(body.actions.length, 2);
+  assert.equal(body.quarantined.length, 4);
+  assert.equal(body.plans[0].countyFips, '37183');
+  assert.equal(body.plans[1].countyFips, '37021');
+  assert.equal(body.plans[1].status, 'Under Review');
+  assert.ok(body.actions[0].title.startsWith("'=CMD"));
+  assert.equal(body.actions[1].estimatedCostUsd, 16400000);
+  const reasons = body.quarantined.map((row) => row.reason);
+  assert.ok(reasons.some((reason) => reason.includes("Invalid North Carolina FIPS '99999'")));
+  assert.ok(reasons.some((reason) => reason.includes("Invalid estimated_cost_usd '-50000'")));
+  assert.ok(reasons.some((reason) => reason.includes('Invalid adoption or expiration date')));
+  assert.ok(reasons.some((reason) => reason.includes('Duplicate or missing legacy_id')));
+  server.close();
+});

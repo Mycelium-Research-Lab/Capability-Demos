@@ -1,0 +1,12 @@
+{
+  "name": "ncem-security-accessibility-pipeline",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "audit:static": "node axe/check-a11y-rules.mjs",
+    "recover": "node src/recovery.mjs",
+    "start": "node src/server.mjs",
+    "test": "node --test tests/*.test.mjs"
+  }
+}

@@ -1,0 +1,13 @@
+---
+description: Frontend conventions for React 18, TypeScript, accessible choropleth map, MSAL auth, and WCAG 2.1 AA
+globs: ["frontend/**/*.ts", "frontend/**/*.tsx", "frontend/**/*.css"]
+alwaysApply: false
+---
+
+# Frontend (React 18 + Bootstrap 5.3.x + Section 508 / NC Standard / WCAG 2.1 AA) Rules
+
+- Use React 18 functional components with Bootstrap 5.3.x and strict TypeScript types (`frontend/src/types/`).
+- Every interactive map element (each of the 100 NC counties) must be keyboard-focusable (`tabIndex={0}`, `role="button"`, `aria-label` including county name, risk score, and rating), support `Enter`/`Space` activation, and have an accessible Data Table view offering 100% feature parity.
+- Maintain Section 508, NC Digital Accessibility and Usability Standard, and WCAG 2.1 AA color contrast (>= 4.5:1 for text, >= 3:1 for UI controls/borders) and colorblind-safe risk choropleth ramp.
+- Announce filter changes, county selections, project saves, and export downloads via an `aria-live="polite"` status region.
+- Support both Microsoft Entra ID (`@azure/msal-react`) and local dev persona switching (`Viewer`, `Analyst`, `Admin`) cleanly via `AuthContext`.

@@ -1,0 +1,15 @@
+---
+description: Backend conventions for .NET 10, EF Core, SQL Server 2022, Microsoft Entra ID, and Audit Logging
+globs: ["backend/**/*.cs", "backend/**/*.csproj", "db/**/*.sql"]
+alwaysApply: false
+---
+
+# Backend (.NET 10 + SQL Server 2022) Rules
+
+- Target `net10.0` with nullable reference types and implicit usings enabled.
+- Primary persistence is SQL Server 2022 (`Microsoft.EntityFrameworkCore.SqlServer`). Keep `db/init.sql` in sync with EF Core `HazardRiskDbContext`.
+- Only use SQLite when `Database:Provider` is explicitly set to `Sqlite` for zero-dependency local dev/testing.
+- Enforce role authorization with `[Authorize(Roles = ...)]` or policy constants in `AuthorizationPolicies.cs`.
+- Never allow `Auth:EnableDevBypass` in `Production`; enforce `IHostEnvironment.IsDevelopment()` guard in `Program.cs`.
+- Every create/update/delete operation and CSV/PDF export must append an immutable `AuditLog` record via `IAuditService`.
+- PDF reports use `QuestPDF` (Community license configured at startup) and CSV exports emit UTF-8 with BOM and RFC-4180 escaping.

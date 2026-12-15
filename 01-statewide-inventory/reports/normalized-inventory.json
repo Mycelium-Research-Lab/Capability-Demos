@@ -1,0 +1,230 @@
+{
+  "disclaimer": "Capability demo.",
+  "totalRows": 12,
+  "entities": [
+    {
+      "entityId": "ENT-COAST",
+      "entityName": "Sample Coastal Board",
+      "entityType": "Board",
+      "processes": [
+        {
+          "processId": "ENT-COAST-R1",
+          "name": "Issue sample public alerts",
+          "rank": 1,
+          "criticality": "Mission-essential",
+          "businessOwnerRole": "Sample alerting lead"
+        },
+        {
+          "processId": "ENT-COAST-R2",
+          "name": "Pay sample vendors",
+          "rank": 2,
+          "criticality": "Important",
+          "businessOwnerRole": "Sample finance lead"
+        }
+      ]
+    },
+    {
+      "entityId": "ENT-MTN",
+      "entityName": "Sample Mountain Agency",
+      "entityType": "Agency",
+      "processes": [
+        {
+          "processId": "ENT-MTN-R1",
+          "name": "Coordinate sample shelters",
+          "rank": 1,
+          "criticality": "Mission-essential",
+          "businessOwnerRole": "Sample shelter lead"
+        },
+        {
+          "processId": "ENT-MTN-R2",
+          "name": "Track sample supplies",
+          "rank": 2,
+          "criticality": "Important",
+          "businessOwnerRole": "Sample logistics lead"
+        },
+        {
+          "processId": "ENT-MTN-R3",
+          "name": "Publish sample status",
+          "rank": 3,
+          "criticality": "Deferrable",
+          "businessOwnerRole": "Sample communications lead"
+        }
+      ]
+    },
+    {
+      "entityId": "ENT-PIED",
+      "entityName": "Sample Piedmont Commission",
+      "entityType": "Commission",
+      "processes": [
+        {
+          "processId": "ENT-PIED-R1",
+          "name": "License sample facilities",
+          "rank": 1,
+          "criticality": "Mission-essential",
+          "businessOwnerRole": "Sample licensing lead"
+        }
+      ]
+    }
+  ],
+  "systems": [
+    {
+      "entityId": "ENT-COAST",
+      "processId": "ENT-COAST-R1",
+      "processName": "Issue sample public alerts",
+      "criticality": "Mission-essential",
+      "businessOwnerRole": "Sample alerting lead",
+      "systemId": "SYS-ALERT",
+      "systemName": "Sample Alert Gateway",
+      "vendor": "Sample Vendor North",
+      "location": "Sample Raleigh hall",
+      "staffRole": "Sample operator",
+      "infrastructure": "Windows Server 2022",
+      "dependsOn": [
+        "SYS-DIR"
+      ]
+    },
+    {
+      "entityId": "ENT-MTN",
+      "processId": "ENT-MTN-R2",
+      "processName": "Track sample supplies",
+      "criticality": "Important",
+      "businessOwnerRole": "Sample logistics lead",
+      "systemId": "SYS-CYCLE-A",
+      "systemName": "Sample Supply Node A",
+      "vendor": "Sample Vendor North",
+      "location": "Sample Asheville hall",
+      "staffRole": "Sample logistics lead",
+      "infrastructure": "Windows Server 2022",
+      "dependsOn": [
+        "SYS-CYCLE-B"
+      ]
+    },
+    {
+      "entityId": "ENT-MTN",
+      "processId": "ENT-MTN-R2",
+      "processName": "Track sample supplies",
+      "criticality": "Important",
+      "businessOwnerRole": "Sample logistics lead",
+      "systemId": "SYS-CYCLE-B",
+      "systemName": "Sample Supply Node B",
+      "vendor": "Sample Vendor North",
+      "location": "Sample Asheville hall",
+      "staffRole": "Sample logistics lead",
+      "infrastructure": "Windows Server 2022",
+      "dependsOn": [
+        "SYS-CYCLE-A"
+      ]
+    },
+    {
+      "entityId": "ENT-COAST",
+      "processId": "ENT-COAST-R1",
+      "processName": "Issue sample public alerts",
+      "criticality": "Mission-essential",
+      "businessOwnerRole": "Sample alerting lead",
+      "systemId": "SYS-DIR",
+      "systemName": "Sample Identity Directory",
+      "vendor": "Sample Vendor North",
+      "location": "Sample Raleigh hall",
+      "staffRole": "Sample operator",
+      "infrastructure": "Windows Server 2022",
+      "dependsOn": []
+    },
+    {
+      "entityId": "ENT-MTN",
+      "processId": "ENT-MTN-R3",
+      "processName": "Publish sample status",
+      "criticality": "Deferrable",
+      "businessOwnerRole": "Sample communications lead",
+      "systemId": "SYS-FORM",
+      "systemName": "'=CMD|calc",
+      "vendor": "Sample Vendor North",
+      "location": "Sample Asheville hall",
+      "staffRole": "Sample communications lead",
+      "infrastructure": "Windows Server 2022",
+      "dependsOn": [
+        "SYS-DIR"
+      ]
+    },
+    {
+      "entityId": "ENT-MTN",
+      "processId": "ENT-MTN-R1",
+      "processName": "Coordinate sample shelters",
+      "criticality": "Mission-essential",
+      "businessOwnerRole": "Sample shelter lead",
+      "systemId": "SYS-GHOST",
+      "systemName": "Sample Ghost System",
+      "vendor": "",
+      "location": "Sample Asheville hall",
+      "staffRole": "Sample shelter lead",
+      "infrastructure": "Windows Server 2008",
+      "dependsOn": [
+        "SYS-DIR"
+      ]
+    },
+    {
+      "entityId": "ENT-PIED",
+      "processId": "ENT-PIED-R1",
+      "processName": "License sample facilities",
+      "criticality": "Mission-essential",
+      "businessOwnerRole": "Sample licensing lead",
+      "systemId": "SYS-LIC",
+      "systemName": "Sample License Registry",
+      "vendor": "Sample Vendor West",
+      "location": "Sample Greensboro hall",
+      "staffRole": "Sample clerk",
+      "infrastructure": "Ubuntu 24.04",
+      "dependsOn": [
+        "SYS-DIR"
+      ]
+    },
+    {
+      "entityId": "ENT-COAST",
+      "processId": "ENT-COAST-R2",
+      "processName": "Pay sample vendors",
+      "criticality": "Important",
+      "businessOwnerRole": "Sample finance lead",
+      "systemId": "SYS-PAY",
+      "systemName": "Sample Payment Ledger",
+      "vendor": "Sample Vendor East",
+      "location": "Sample Charlotte hall",
+      "staffRole": "Sample accountant",
+      "infrastructure": "Windows Server 2012",
+      "dependsOn": [
+        "SYS-DIR"
+      ]
+    },
+    {
+      "entityId": "ENT-MTN",
+      "processId": "ENT-MTN-R1",
+      "processName": "Coordinate sample shelters",
+      "criticality": "Mission-essential",
+      "businessOwnerRole": "Sample shelter lead",
+      "systemId": "SYS-SHELTER",
+      "systemName": "Sample Shelter Roster",
+      "vendor": "Sample Vendor North",
+      "location": "Sample Asheville hall",
+      "staffRole": "Sample shelter lead",
+      "infrastructure": "Windows Server 2022",
+      "dependsOn": [
+        "SYS-CYCLE-A"
+      ]
+    }
+  ],
+  "quarantined": [
+    {
+      "line": 6,
+      "systemId": "SYS-NEWS",
+      "reason": "Process rank '6' is outside the top 5"
+    },
+    {
+      "line": 7,
+      "systemId": "SYS-ALERT",
+      "reason": "Duplicate system_id"
+    },
+    {
+      "line": 12,
+      "systemId": "",
+      "reason": "Missing system_id"
+    }
+  ]
+}
