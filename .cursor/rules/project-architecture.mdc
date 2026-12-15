@@ -1,0 +1,23 @@
+---
+description: Core architecture, RBAC roles, and conventions for the NCEM Capability Demos monorepo
+globs: ["**/*"]
+alwaysApply: true
+---
+
+# NCEM Capability Demos - Project Guidelines
+
+> Capability demo.
+
+Always read `docs/DEMO-PLAN.md` first before making cross-demo changes.
+
+## Repository Layout
+- `01-hazard-mitigation-plan-tool/`: Flagship app (`src/Api` .NET 10 + EF Core 10, `src/Web` React 18 + Bootstrap 5.3.x + Vite, `db/init.sql` SQL Server 2022, `tests/Api.Tests`, `tests/Web.Tests`, `deploy/iis`, `deploy/docker`).
+- `02-legacy-data-migration/`: Legacy plan/action CSV ETL normalizer, quarantine rules, and validation reports.
+- `03-security-accessibility-pipeline/`: OWASP ZAP config, Section 508 / WCAG 2.1 AA checks, and Acunetix readiness docs.
+- `04-offline-plan-assistant/`: Air-gapped local plan drafting helper grounded in sample NC county mitigation plans.
+
+## Conventions (Demo 1)
+- Three RBAC roles: `Viewer`, `Analyst`, `Admin`.
+- Every mutating endpoint and export endpoint writes an entry to `AuditLogs` via `IAuditService` (append-only application audit log).
+- Keep SQL Server 2022 schema changes mirrored in `01-hazard-mitigation-plan-tool/db/init.sql` and `HazardRiskDbContext.cs`.
+- Maintain Section 508, NC Digital Accessibility and Usability Standard, and WCAG 2.1 AA compliance and keep the required disclaimer in UI footers, READMEs, and Word exports.

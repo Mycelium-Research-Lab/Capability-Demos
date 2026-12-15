@@ -1,0 +1,37 @@
+# .NET
+bin/
+obj/
+out/
+*.user
+*.suo
+*.cache
+.vs/
+TestResults/
+*.trx
+*.coverage
+
+# Local SQLite dev database (if used in Development fallback)
+*.db
+*.db-shm
+*.db-wal
+
+# Node / React / Vite
+node_modules/
+dist/
+site/
+05-hazard-mitigation-plan-tool/src/Web/public/static-demo/
+.vite/
+*.tsbuildinfo
+*.local
+npm-debug.log*
+
+# Environment & Secrets
+.env
+.env.local
+.env.*.local
+appsettings.Local.json
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+*.log

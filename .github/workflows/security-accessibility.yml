@@ -1,0 +1,38 @@
+name: Security and Accessibility Pipeline (Demo 3)
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  dependency-audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - working-directory: 05-hazard-mitigation-plan-tool
+        run: |
+          dotnet restore HazardMitigationPlanTool.sln
+          dotnet list HazardMitigationPlanTool.sln package --vulnerable --include-transitive
+      - working-directory: 05-hazard-mitigation-plan-tool/src/Web
+        run: |
+          npm ci
+          npm audit --omit=dev
+
+  accessibility-checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - working-directory: 03-security-accessibility-pipeline
+        run: npm test

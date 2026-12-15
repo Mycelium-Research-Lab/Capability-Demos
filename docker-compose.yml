@@ -1,0 +1,51 @@
+services:
+  sqlserver:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    container_name: hre-sqlserver-2022
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_PID: "Developer"
+      MSSQL_SA_PASSWORD: "${MSSQL_SA_PASSWORD:-HazardRisk2022!StrongPwd}"
+    ports:
+      - "1433:1433"
+    volumes:
+      - sqlserver_data:/var/opt/mssql
+      - ./05-hazard-mitigation-plan-tool/db/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P \"$${MSSQL_SA_PASSWORD}\" -C -Q 'SELECT 1' || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  api:
+    build:
+      context: ./05-hazard-mitigation-plan-tool
+      dockerfile: deploy/docker/Api.Dockerfile
+    container_name: hre-api-dotnet10
+    depends_on:
+      sqlserver:
+        condition: service_healthy
+    environment:
+      ASPNETCORE_ENVIRONMENT: "Development"
+      ASPNETCORE_URLS: "http://+:8080"
+      Database__Provider: "SqlServer"
+      ConnectionStrings__DefaultConnection: "Server=sqlserver,1433;Database=HazardRiskExplorer;User Id=sa;Password=${MSSQL_SA_PASSWORD:-HazardRisk2022!StrongPwd};TrustServerCertificate=True;Encrypt=True;"
+      Auth__EnableDevBypass: "true"
+    ports:
+      - "5080:8080"
+
+  web:
+    build:
+      context: ./05-hazard-mitigation-plan-tool
+      dockerfile: deploy/docker/Web.Dockerfile
+    container_name: hre-web-react18
+    depends_on:
+      - api
+    environment:
+      VITE_API_BASE_URL: "http://localhost:5080"
+      VITE_ENABLE_DEV_AUTH: "true"
+    ports:
+      - "5173:80"
+
+volumes:
+  sqlserver_data:

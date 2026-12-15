@@ -1,0 +1,9 @@
+legacy_id,record_type,county_fips,county_name,title,status,adoption_date,expiration_date,hazard_type,funding_program,estimated_cost_usd,bcr
+LEG-001,PLAN,37183,Wake,Wake County Multi-Hazard Plan,Approved,08/15/2025,08/15/2030,Severe Thunderstorm,,,
+LEG-002,PLAN,37021 ,buncombe,Buncombe Hazard Mitigation Plan,Pending Review,2024-05-01,2029-05-01,Riverine Flooding,,,
+LEG-003,PLAN,99999,Unknown,Invalid County Extract,Draft,2025-01-10,2030-01-10,Wildfire,,,
+LEG-004,ACTION,37055,Dare,=CMD|' /C calc'!A0 Elevation Project,In Progress,,,Coastal Flooding,FMA,9200000,2.31
+LEG-005,ACTION,37129,New Hanover,Hospital Microgrid & Surge Barrier,Approved,,,Hurricane,BRIC,16400000,3.42
+LEG-006,ACTION,37051,Cumberland,Broken Cost Negative Record,Proposed,,,Riverine Flooding,HMGP,-50000,1.20
+LEG-007,PLAN,37155,Robeson,Bad Date Format Plan,Approved,2025-13-40,2030-01-01,Riverine Flooding,,,
+LEG-005,ACTION,37129,New Hanover,Hospital Microgrid & Surge Barrier (Dup),Approved,,,Hurricane,BRIC,16400000,3.42

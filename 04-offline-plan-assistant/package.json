@@ -1,0 +1,12 @@
+{
+  "name": "ncem-offline-plan-assistant",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "draft": "node src/assistant.mjs",
+    "roadmap": "node src/roadmap.mjs",
+    "start": "node src/server.mjs",
+    "test": "node --test tests/*.test.mjs"
+  }
+}

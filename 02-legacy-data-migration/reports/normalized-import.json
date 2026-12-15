@@ -1,0 +1,65 @@
+{
+  "totalRows": 8,
+  "plans": [
+    {
+      "legacyId": "LEG-001",
+      "countyFips": "37183",
+      "planTitle": "Wake County Multi-Hazard Plan",
+      "status": "Approved",
+      "adoptionDateUtc": "2025-08-15T00:00:00Z",
+      "expirationDateUtc": "2030-08-15T00:00:00Z"
+    },
+    {
+      "legacyId": "LEG-002",
+      "countyFips": "37021",
+      "planTitle": "Buncombe Hazard Mitigation Plan",
+      "status": "Under Review",
+      "adoptionDateUtc": "2024-05-01T00:00:00Z",
+      "expirationDateUtc": "2029-05-01T00:00:00Z"
+    }
+  ],
+  "actions": [
+    {
+      "legacyId": "LEG-004",
+      "countyFips": "37055",
+      "title": "'=CMD|' /C calc'!A0 Elevation Project",
+      "hazardType": "Coastal Flooding",
+      "fundingProgram": "FMA",
+      "status": "In Progress",
+      "estimatedCostUsd": 9200000,
+      "benefitCostRatio": 2.31
+    },
+    {
+      "legacyId": "LEG-005",
+      "countyFips": "37129",
+      "title": "Hospital Microgrid & Surge Barrier",
+      "hazardType": "Hurricane",
+      "fundingProgram": "BRIC",
+      "status": "Approved",
+      "estimatedCostUsd": 16400000,
+      "benefitCostRatio": 3.42
+    }
+  ],
+  "quarantined": [
+    {
+      "line": 4,
+      "legacyId": "LEG-003",
+      "reason": "Invalid North Carolina FIPS '99999'"
+    },
+    {
+      "line": 7,
+      "legacyId": "LEG-006",
+      "reason": "Invalid estimated_cost_usd '-50000'"
+    },
+    {
+      "line": 8,
+      "legacyId": "LEG-007",
+      "reason": "Invalid adoption or expiration date"
+    },
+    {
+      "line": 9,
+      "legacyId": "LEG-005",
+      "reason": "Duplicate or missing legacy_id"
+    }
+  ]
+}

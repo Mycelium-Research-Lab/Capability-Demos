@@ -1,0 +1,15 @@
+{
+  "disclaimer": "Capability demo.",
+  "methodology": "Demo recovery tiers are illustrative. They are not an approved business impact analysis.",
+  "sequence": [
+    { "systemId": "SYS-DIR", "systemName": "Sample Identity Directory", "tier": 1, "rtoHours": 4, "order": 1 },
+    { "systemId": "SYS-PAY", "systemName": "Sample Payment Ledger", "tier": 2, "rtoHours": 24, "order": 2 },
+    { "systemId": "SYS-GHOST", "systemName": "Sample Ghost System", "tier": 1, "rtoHours": 4, "order": 3 }
+  ],
+  "cycles": [],
+  "gaps": [
+    { "systemId": "SYS-PAY", "kind": "Outdated operating system", "detail": "Windows Server 2012" },
+    { "systemId": "SYS-GHOST", "kind": "Missing vendor", "detail": "Vendor is blank" },
+    { "systemId": "SYS-GHOST", "kind": "Outdated operating system", "detail": "Windows Server 2008" }
+  ]
+}

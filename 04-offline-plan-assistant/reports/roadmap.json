@@ -1,0 +1,38 @@
+{
+  "disclaimer": "Capability demo.",
+  "items": [
+    {
+      "itemId": "RD-001",
+      "systemId": "SYS-GHOST",
+      "gap": "Outdated operating system",
+      "closureAction": "Plan an upgrade to a supported operating system before the next recovery exercise.",
+      "businessOwnerRole": "Sample shelter lead",
+      "milestone": "Week 4",
+      "dependsOn": [
+        "SYS-DIR"
+      ]
+    },
+    {
+      "itemId": "RD-002",
+      "systemId": "SYS-GHOST",
+      "gap": "Missing vendor",
+      "closureAction": "Name the support vendor and a U.S.-based support contact.",
+      "businessOwnerRole": "Sample shelter lead",
+      "milestone": "Week 4",
+      "dependsOn": [
+        "SYS-DIR"
+      ]
+    },
+    {
+      "itemId": "RD-003",
+      "systemId": "SYS-PAY",
+      "gap": "Outdated operating system",
+      "closureAction": "Plan an upgrade to a supported operating system before the next recovery exercise.",
+      "businessOwnerRole": "Sample finance lead",
+      "milestone": "Week 8",
+      "dependsOn": [
+        "SYS-DIR"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,52 @@
+name: Build and Test All Demos
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  demo5-api:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - working-directory: 05-hazard-mitigation-plan-tool
+        run: |
+          dotnet restore HazardMitigationPlanTool.sln
+          dotnet build HazardMitigationPlanTool.sln --configuration Release --no-restore
+          dotnet test HazardMitigationPlanTool.sln --configuration Release --no-build --verbosity normal
+
+  demo5-web:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+          cache-dependency-path: 05-hazard-mitigation-plan-tool/src/Web/package-lock.json
+      - working-directory: 05-hazard-mitigation-plan-tool/src/Web
+        run: |
+          npm ci
+          npm run build
+          npm test
+
+  node-demos:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - working-directory: 01-statewide-inventory
+        run: npm test
+      - working-directory: 02-legacy-data-migration
+        run: npm test
+      - working-directory: 03-security-accessibility-pipeline
+        run: npm test
+      - working-directory: 04-offline-plan-assistant
+        run: npm test

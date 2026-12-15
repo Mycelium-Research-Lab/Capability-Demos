@@ -1,0 +1,7 @@
+{
+  "disclaimer": "Capability demo.",
+  "systems": [
+    { "systemId": "SYS-PAY", "businessOwnerRole": "Sample finance lead", "dependsOn": ["SYS-DIR"] },
+    { "systemId": "SYS-GHOST", "businessOwnerRole": "Sample shelter lead", "dependsOn": ["SYS-DIR"] }
+  ]
+}

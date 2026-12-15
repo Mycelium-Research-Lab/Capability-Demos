@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Recovery roadmap</title>
+  <style>
+    :root { color-scheme: light; }
+    body { font-family: Georgia, serif; margin: 0; line-height: 1.4; background: #f4f1ea; color: #111; }
+    .wrap { max-width: 72rem; margin: 1.5rem; }
+    h1 { margin: 0.2rem 0 0.6rem; }
+    .skip-link { position: absolute; left: -999px; }
+    .skip-link:focus { left: 1rem; top: 1rem; background: #fff; color: #111; outline: 2px solid #111; padding: 0.4rem; }
+    .summary { display: flex; gap: 1rem; flex-wrap: wrap; }
+    .summary p { background: #fff; border: 1px solid #1d3b2d; padding: 0.6rem 0.9rem; margin: 0; }
+    .summary strong { display: block; font-size: 1.4rem; }
+    button { margin: 1rem 0; background: #fff; color: #111; border: 1px solid #1d3b2d; padding: 0.45rem 0.85rem; font: inherit; cursor: pointer; }
+    button:focus-visible { outline: 2px solid #111; outline-offset: 2px; }
+    .table-wrap { overflow: auto; }
+    table { border-collapse: collapse; width: 100%; background: #fff; }
+    th, td { border: 1px solid #2f2f2f; padding: 0.4rem; text-align: left; }
+    th { background: #1d3b2d; color: #fff; }
+    .criticality-mission-essential { background: #c8d6c4; color: #111; }
+    .criticality-important { background: #e4d2b4; color: #111; }
+    .criticality-deferrable { background: #ece8e2; color: #111; }
+    .milestone-blocked { background: #f0d6d6; color: #111; }
+    .panel { background: #fff; border: 1px solid #1d3b2d; padding: 0.6rem 0.9rem; margin-top: 1.5rem; }
+    label { display: block; margin-top: 0.6rem; }
+    input[type="text"] { background: #fff; color: #111; border: 1px solid #1d3b2d; padding: 0.45rem 0.6rem; font: inherit; width: min(40rem, 100%); }
+    footer { margin-top: 2rem; }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+  <div class="wrap">
+    <header>
+      <p>Sample gap roadmap. Capability demo for Deliverable 3.</p>
+      <h1>Recovery roadmap</h1>
+    </header>
+    <main id="main-content">
+      <div class="summary" id="counts" aria-live="polite">
+        <p>Roadmap items</p>
+        <p>Week 4</p>
+        <p>Week 8</p>
+        <p>Week 12</p>
+        <p>Blocked</p>
+      </div>
+      <button type="button" id="load-roadmap">Reload roadmap</button>
+      <div id="status" aria-live="polite"></div>
+      <h2>Gap closure actions</h2>
+      <div class="table-wrap">
+        <table>
+          <caption>Gap closure actions and business owners</caption>
+          <thead>
+            <tr>
+              <th scope="col">Item</th>
+              <th scope="col">System</th>
+              <th scope="col">Gap</th>
+              <th scope="col">Closure action</th>
+              <th scope="col">Business owner role</th>
+              <th scope="col">Milestone</th>
+            </tr>
+          </thead>
+          <tbody id="items"></tbody>
+        </table>
+      </div>
+      <section class="panel">
+        <h2>Ask the local files</h2>
+        <form id="ask-form">
+          <label for="question">Question</label>
+          <input id="question" name="question" type="text" value="What is the RTO for Sample Identity Directory?">
+          <button type="submit">Ask</button>
+        </form>
+        <div id="answer" aria-live="polite"></div>
+      </section>
+      <section class="panel" id="county-draft">
+        <h2>Local county draft</h2>
+        <p>This draft is built from the local seed. It does not call the network.</p>
+        <p id="draft-meta"></p>
+        <p id="draft-line"></p>
+      </section>
+    </main>
+    <footer>
+      <p>Capability demo.</p>
+      <p>These are independent capability demonstrations. They are not affiliated with or endorsed by NCDIT or NCEM, and they don't use NCDIT or NCEM systems or data.</p>
+    </footer>
+  </div>
+  <script>
+    function cell(row, text, className) {
+      const td = document.createElement('td');
+      td.textContent = text;
+      if (className) td.className = className;
+      row.append(td);
+    }
+
+    function count(label, value) {
+      const p = document.createElement('p');
+      const strong = document.createElement('strong');
+      strong.textContent = String(value);
+      p.append(strong);
+      p.append(label);
+      return p;
+    }
+
+    function milestoneClass(milestone) {
+      if (milestone === 'Week 4') return 'criticality-mission-essential';
+      if (milestone === 'Week 8') return 'criticality-important';
+      if (milestone === 'Week 12') return 'criticality-deferrable';
+      return 'milestone-blocked';
+    }
+
+    async function loadJson(apiPath, staticPath) {
+      try {
+        const live = await fetch(apiPath);
+        const type = live.headers.get('content-type') || '';
+        if (live.ok && type.includes('json')) return live.json();
+      } catch (error) {
+        // A static host has no API process.
+      }
+      const snapshot = await fetch(staticPath);
+      if (!snapshot.ok) throw new Error('snapshot');
+      return snapshot.json();
+    }
+
+    async function loadRoadmap() {
+      const status = document.getElementById('status');
+      try {
+        const roadmap = await loadJson('/api/roadmap', 'data/roadmap.json');
+        status.textContent = 'Sample roadmap loaded. ' + roadmap.disclaimer;
+        const week4 = roadmap.items.filter((item) => item.milestone === 'Week 4').length;
+        const week8 = roadmap.items.filter((item) => item.milestone === 'Week 8').length;
+        const week12 = roadmap.items.filter((item) => item.milestone === 'Week 12').length;
+        const blocked = roadmap.items.filter(
+          (item) => item.milestone !== 'Week 4' && item.milestone !== 'Week 8' && item.milestone !== 'Week 12'
+        ).length;
+        document.getElementById('counts').replaceChildren(
+          count('Roadmap items', roadmap.items.length),
+          count('Week 4', week4),
+          count('Week 8', week8),
+          count('Week 12', week12),
+          count('Blocked', blocked)
+        );
+        const items = document.getElementById('items');
+        items.replaceChildren();
+        for (const item of roadmap.items) {
+          const tr = document.createElement('tr');
+          cell(tr, item.itemId);
+          cell(tr, item.systemId);
+          cell(tr, item.gap);
+          cell(tr, item.closureAction);
+          cell(tr, item.businessOwnerRole);
+          cell(tr, item.milestone, milestoneClass(item.milestone));
+          items.append(tr);
+        }
+      } catch (error) {
+        status.textContent = 'The roadmap did not load.';
+      }
+    }
+
+    async function loadDraft() {
+      const meta = document.getElementById('draft-meta');
+      const line = document.getElementById('draft-line');
+      try {
+        const draft = await loadJson('/api/draft', 'data/draft.json');
+        meta.textContent = `${draft.countyName} (${draft.countyFips}) - ${draft.hazardType}`;
+        line.textContent = String(draft.draftText || '').split(/\r?\n/)[0] || '';
+      } catch (error) {
+        meta.textContent = 'The local county draft did not load.';
+        line.textContent = '';
+      }
+    }
+
+    async function answerFromSnapshot(question) {
+      const plan = await fetch('data/recovery-plan.json').then((res) => {
+        if (!res.ok) throw new Error('plan');
+        return res.json();
+      });
+      const roadmap = await fetch('data/roadmap.json').then((res) => {
+        if (!res.ok) throw new Error('roadmap');
+        return res.json();
+      });
+      const corpus = await fetch('data/corpus.txt').then((res) => {
+        if (!res.ok) throw new Error('corpus');
+        return res.text();
+      });
+      const asked = String(question || '').toLowerCase();
+      const named = plan.sequence.find((row) => asked.includes(row.systemName.toLowerCase()));
+      if (named && /rto|recover|tier/.test(asked)) {
+        return `${named.systemName} is recovery order ${named.order}, tier ${named.tier}, demo RTO ${named.rtoHours} hours. ${plan.disclaimer}`;
+      }
+      if (/rto|rpo|business impact/.test(asked)) {
+        const line = corpus.split(/\r?\n/).find((row) => row.toLowerCase().includes('demo rto')) || corpus;
+        return `${line} ${plan.disclaimer}`;
+      }
+      if (named) {
+        const gaps = roadmap.items.filter((item) => item.systemId === named.systemId);
+        return gaps.length
+          ? `${named.systemName} roadmap: ${gaps.map((item) => `${item.gap} (${item.milestone})`).join('; ')}. ${plan.disclaimer}`
+          : `${named.systemName} has no technical gap in the local roadmap. ${plan.disclaimer}`;
+      }
+      return 'The local files do not contain an answer to that question.';
+    }
+
+    document.getElementById('load-roadmap').addEventListener('click', loadRoadmap);
+    document.addEventListener('DOMContentLoaded', () => {
+      loadRoadmap();
+      loadDraft();
+    });
+    document.getElementById('ask-form').addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const answer = document.getElementById('answer');
+      try {
+        const question = document.getElementById('question').value;
+        try {
+          const live = await fetch('/api/ask', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ question })
+          });
+          const askType = live.headers.get('content-type') || '';
+          if (live.ok && askType.includes('json')) {
+            const result = await live.json();
+            answer.textContent = result.answer;
+            return;
+          }
+        } catch (error) {
+          // A static host has no API process.
+        }
+        answer.textContent = await answerFromSnapshot(question);
+      } catch (error) {
+        answer.textContent = 'The local files did not answer.';
+      }
+    });
+  </script>
+</body>
+</html>
