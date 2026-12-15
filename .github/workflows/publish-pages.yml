@@ -7,8 +7,6 @@ on:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 concurrency:
   group: pages
@@ -29,16 +27,10 @@ jobs:
         run: npm ci
       - name: Build the static site
         run: node scripts/build-pages-site.mjs
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-artifact@v4
         with:
+          name: demo-site
           path: site
 
-  deploy:
-    needs: build
-    runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
-      - id: deployment
-        uses: actions/deploy-pages@v4
+  # GitHub Pages is not enabled on this private repository, so do not call
+  # actions/deploy-pages (it 404s). Re-enable the deploy job after Pages is on.
