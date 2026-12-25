@@ -15,6 +15,11 @@ test('normalizes MM/DD/YYYY and ISO dates while rejecting invalid calendar dates
 
 test('neutralizes spreadsheet formula prefixes', () => {
   assert.equal(sanitizeText("=CMD|' /C calc'!A0"), "'=CMD|' /C calc'!A0");
+  assert.equal(sanitizeText('+1+1'), "'+1+1");
+  assert.equal(sanitizeText('-2+3'), "'-2+3");
+  assert.equal(sanitizeText('@SUM(A1)'), "'@SUM(A1)");
+  assert.equal(sanitizeText('\t=1+1'), "'=1+1");
+  assert.equal(sanitizeText('\r=1+1'), "'=1+1");
   assert.equal(sanitizeText('Normal Title'), 'Normal Title');
 });
 

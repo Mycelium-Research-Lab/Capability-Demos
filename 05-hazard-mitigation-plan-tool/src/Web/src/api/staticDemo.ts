@@ -13,6 +13,7 @@ import {
 } from '../types';
 import { buildCountyPlanDocx } from './staticDocx';
 import { buildCountyPdf, buildStatewidePdf } from './staticPdf';
+import { sanitizeCsvCell } from '../utils/csv';
 
 export const STATIC_READ_ONLY =
   'This published copy is read-only. SQL Server, Entra ID, and edits run on the local stack.';
@@ -592,9 +593,7 @@ export async function downloadStaticReport(path: string, filename: string): Prom
 }
 
 function csvCell(value: string | number): string {
-  const text = String(value);
-  if (/[",\n]/.test(text)) return `"${text.replaceAll('"', '""')}"`;
-  return text;
+  return sanitizeCsvCell(value);
 }
 
 export async function downloadStaticCountiesCsv(): Promise<void> {

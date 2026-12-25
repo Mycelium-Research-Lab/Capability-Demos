@@ -153,7 +153,7 @@ export function AnalyticsView({ onInspectCounty, onNotify }: AnalyticsViewProps)
                       className="progress-fill"
                       style={{
                         width: `${(inc.declarationCount / maxIncidentCount) * 100}%`,
-                        backgroundColor: '#0F52BA'
+                        backgroundColor: 'var(--cyan)'
                       }}
                     />
                   </div>
@@ -181,7 +181,7 @@ export function AnalyticsView({ onInspectCounty, onNotify }: AnalyticsViewProps)
                       className="progress-fill"
                       style={{
                         width: `${(prog.totalCostUsd / maxProgramCost) * 100}%`,
-                        backgroundColor: '#15803D'
+                        backgroundColor: 'var(--green)'
                       }}
                     />
                   </div>

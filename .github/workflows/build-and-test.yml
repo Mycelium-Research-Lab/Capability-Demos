@@ -50,3 +50,5 @@ jobs:
         run: npm test
       - working-directory: 04-offline-plan-assistant
         run: npm test
+      - name: Check GitHub Pages base path casing
+        run: node --test scripts/pages-base.test.mjs

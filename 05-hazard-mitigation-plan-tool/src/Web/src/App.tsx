@@ -23,8 +23,11 @@ import {
   NcCountyFeatureCollection,
   StatewideStats
 } from './types';
-import { formatNumber, formatUsd } from './utils/formatters';
+import { formatNumber, formatUsd, operatorError } from './utils/formatters';
 import { SignInScreen } from './components/SignInScreen';
+import { ClassificationStrip } from './components/ClassificationStrip';
+import { ConfirmDialog } from './components/ConfirmDialog';
+import { EmptyState } from './components/EmptyState';
 import { NorthCarolinaMap } from './components/NorthCarolinaMap';
 import { CountyTableView } from './components/CountyTableView';
 import { CountyDetailDrawer } from './components/CountyDetailDrawer';
@@ -34,6 +37,7 @@ import { AdminRoleView } from './components/AdminRoleView';
 import { CountyComparisonView } from './components/CountyComparisonView';
 import { AnalyticsView } from './components/AnalyticsView';
 import { CountyPlanView } from './components/CountyPlanView';
+import { ThemeToggle } from './components/ThemeToggle';
 
 type NavTab = 'explorer' | 'plan' | 'compare' | 'analytics' | 'projects' | 'audit' | 'admin';
 
@@ -55,6 +59,9 @@ export function App() {
   const [search, setSearch] = useState('');
   const [announcement, setAnnouncement] = useState('');
   const [dataLoading, setDataLoading] = useState(false);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const [lastSynced] = useState(() => new Date());
+  const [idleOpen, setIdleOpen] = useState(false);
 
   const notify = useCallback((msg: string) => {
     setAnnouncement(msg);
@@ -64,12 +71,13 @@ export function App() {
     fetch(`${import.meta.env.BASE_URL || '/'}data/nc-counties.geojson`)
       .then((r) => r.json())
       .then((data: NcCountyFeatureCollection) => setGeojson(data))
-      .catch(() => notify('Failed to load North Carolina county boundaries.'));
+      .catch(() => notify(operatorError('MAP', 'Failed to load North Carolina county boundaries.').text));
   }, [notify]);
 
   const loadExplorerData = useCallback(async () => {
     if (!user) return;
     setDataLoading(true);
+    setLoadError(null);
     try {
       const [countyData, statsData] = await Promise.all([
         api.getCounties({
@@ -85,7 +93,9 @@ export function App() {
       setCounties(countyData);
       setStats(statsData);
     } catch (err) {
-      notify(err instanceof Error ? err.message : 'Unable to load risk data');
+      const fail = operatorError('RISK', err instanceof Error ? err.message : 'Unable to load risk data');
+      setLoadError(fail.text);
+      notify(fail.text);
     } finally {
       setDataLoading(false);
     }
@@ -94,6 +104,23 @@ export function App() {
   useEffect(() => {
     void loadExplorerData();
   }, [loadExplorerData]);
+
+  useEffect(() => {
+    let timer = 0;
+    const warn = () => setIdleOpen(true);
+    const arm = () => {
+      window.clearTimeout(timer);
+      timer = window.setTimeout(warn, 15 * 60 * 1000);
+    };
+    arm();
+    window.addEventListener('pointerdown', arm);
+    window.addEventListener('keydown', arm);
+    return () => {
+      window.clearTimeout(timer);
+      window.removeEventListener('pointerdown', arm);
+      window.removeEventListener('keydown', arm);
+    };
+  }, []);
 
   // Reset privileged tabs if user switches to a lower role
   useEffect(() => {
@@ -119,7 +146,37 @@ export function App() {
   if (isLoading && !user) {
     return (
       <div className="signin-shell">
-        <p className="loading-msg" role="status">Initializing Hazard Risk Explorer (Full Stack Demo)…</p>
+        <a href="#main-content" className="skip-link">
+          Skip to main content
+        </a>
+        <header className="command-bar">
+          <div className="command-bar-brand">
+            <span className="micro-label">MYC / NCEM · DEMO-05</span>
+            <strong>Hazard Risk Explorer (Full Stack Demo)</strong>
+            <p className="command-bar-class">
+              <span className="class-mark">SIMULATED DATA</span>
+              <span aria-hidden="true"> · </span>
+              <span className="class-role">Capability Demo | Sign-in</span>
+            </p>
+          </div>
+          <div className="command-bar-tools">
+            <p className="sync-status">Offline-ready</p>
+            <ThemeToggle />
+          </div>
+        </header>
+        <main id="main-content" tabIndex={-1}>
+          <p className="loading-msg" role="status">Initializing Hazard Risk Explorer (Full Stack Demo)…</p>
+        </main>
+        <div className="kpi-strip" aria-hidden="true">
+          <div className="kpi-card skeleton-card">
+            <span className="skeleton-line" />
+            <span className="skeleton-line" />
+          </div>
+          <div className="kpi-card skeleton-card">
+            <span className="skeleton-line" />
+            <span className="skeleton-line" />
+          </div>
+        </div>
       </div>
     );
   }
@@ -237,6 +294,7 @@ export function App() {
         </nav>
 
         <div className="topbar-user">
+          <ThemeToggle />
           {devAuthEnabled && devPersonas.length > 0 && (
             <label className="persona-switcher" title="Switch development RBAC persona">
               <Users size={14} aria-hidden="true" />
@@ -277,6 +335,12 @@ export function App() {
         </div>
       </header>
 
+      <ClassificationStrip
+        roleLabel={`${user.role} View`}
+        operatorName={user.displayName}
+        lastSynced={lastSynced}
+      />
+
       {announcement && (
         <div className="toast-bar" role="status">
           <span>{announcement}</span>
@@ -285,6 +349,22 @@ export function App() {
           </button>
         </div>
       )}
+
+      {loadError && (
+        <div className="error-banner" role="alert">
+          <strong>Risk data did not load.</strong>
+          <p>{loadError}</p>
+        </div>
+      )}
+
+      <ConfirmDialog
+        open={idleOpen}
+        title="Simulated session idle"
+        body="This simulated operator session has been idle for 15 minutes. Continue to stay signed in."
+        confirmLabel="Continue working"
+        onConfirm={() => setIdleOpen(false)}
+        onCancel={() => setIdleOpen(false)}
+      />
 
       <main id="main-content" className="main-container" tabIndex={-1}>
         {stats && (
@@ -330,7 +410,9 @@ export function App() {
                   onClick={() =>
                     void downloadExportFile('/api/exports/counties.csv', 'nc-hazard-risk-100-counties.csv')
                       .then(() => notify('Exported 100-county risk summary CSV.'))
-                      .catch((err) => notify(err instanceof Error ? err.message : 'Export failed'))
+                      .catch((err) =>
+                        notify(operatorError('CSV', err instanceof Error ? err.message : 'Export failed').text)
+                      )
                   }
                 >
                   <FileSpreadsheet size={16} aria-hidden="true" />
@@ -342,7 +424,9 @@ export function App() {
                   onClick={() =>
                     void downloadExportFile('/api/exports/statewide-report.pdf', 'nc-statewide-hazard-risk-report.pdf')
                       .then(() => notify('Generated statewide 100-county PDF report.'))
-                      .catch((err) => notify(err instanceof Error ? err.message : 'PDF export failed'))
+                      .catch((err) =>
+                        notify(operatorError('PDF', err instanceof Error ? err.message : 'PDF export failed').text)
+                      )
                   }
                 >
                   <FileText size={16} aria-hidden="true" />
@@ -413,7 +497,23 @@ export function App() {
             <div className={selectedFips ? 'explorer-split' : 'explorer-single'}>
               <div>
                 {dataLoading && counties.length === 0 ? (
-                  <p className="loading-msg" role="status">Loading 100 North Carolina counties…</p>
+                  <div className="table-card" role="status" aria-label="Loading counties">
+                    <span className="skeleton-line" />
+                    <span className="skeleton-line" />
+                    <span className="skeleton-line" />
+                    <p className="loading-msg">Loading 100 North Carolina counties…</p>
+                  </div>
+                ) : filteredCounties.length === 0 ? (
+                  <EmptyState
+                    title="No counties match these filters"
+                    body="Search and region filters returned 0 of 100 North Carolina counties."
+                    actionLabel="Reset filters"
+                    onAction={() => {
+                      setSearch('');
+                      setRegionFilter('All');
+                      notify('Filters reset. Showing all 100 counties.');
+                    }}
+                  />
                 ) : viewMode === 'map' ? (
                   <NorthCarolinaMap
                     geojson={geojson}

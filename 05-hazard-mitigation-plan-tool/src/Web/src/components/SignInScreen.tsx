@@ -1,5 +1,7 @@
 import { Shield, Lock, UserCheck, AlertCircle } from 'lucide-react';
 import { useAuth } from '../auth/AuthContext';
+import { ThemeToggle } from './ThemeToggle';
+import { operatorError } from '../utils/formatters';
 
 export function SignInScreen() {
   const {
@@ -14,7 +16,25 @@ export function SignInScreen() {
 
   return (
     <div className="signin-shell">
-      <main className="signin-card" aria-labelledby="signin-title">
+      <a href="#main-content" className="skip-link">
+        Skip to main content
+      </a>
+      <header className="command-bar">
+        <div className="command-bar-brand">
+          <span className="micro-label">MYC / NCEM · DEMO-05</span>
+          <strong>Hazard Risk Explorer (Full Stack Demo)</strong>
+          <p className="command-bar-class">
+            <span className="class-mark">SIMULATED DATA</span>
+            <span aria-hidden="true"> · </span>
+            <span className="class-role">Capability Demo | Sign-in</span>
+          </p>
+        </div>
+        <div className="command-bar-tools">
+          <p className="sync-status">Offline-ready</p>
+          <ThemeToggle />
+        </div>
+      </header>
+      <main id="main-content" className="signin-card" aria-labelledby="signin-title" tabIndex={-1}>
         <div className="signin-brand">
           <div className="brand-crest" aria-hidden="true">
             <Shield size={28} />
@@ -38,7 +58,7 @@ export function SignInScreen() {
         {error && (
           <div className="alert-banner error" role="alert">
             <AlertCircle size={18} aria-hidden="true" />
-            <span>{error}</span>
+            <span>{operatorError('AUTH', error).text}</span>
           </div>
         )}
 

@@ -8,6 +8,10 @@ const html = fs.readFileSync(
   path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../public/index.html'),
   'utf8'
 );
+const css = fs.readFileSync(
+  path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../shared/b3a/b3a.css'),
+  'utf8'
+);
 
 test('migration page shows the proof, both disclaimers, and loads on open', () => {
   assert.match(html, /Sample of eight legacy rows/);
@@ -15,9 +19,10 @@ test('migration page shows the proof, both disclaimers, and loads on open', () =
   assert.match(html, /id="quarantine"/);
   assert.match(html, /Quarantined source rows/);
   assert.match(html, /County FIPS/);
-  assert.match(html, /status-approved/);
-  assert.match(html, /status-under-review/);
-  assert.match(html, /status-in-progress/);
+  assert.match(html, /function statusClass\(status\)/);
+  assert.match(css, /\.status-approved/);
+  assert.match(css, /\.status-under-review/);
+  assert.match(css, /\.status-in-progress/);
   assert.match(html, /The sample extract did not load/);
   assert.match(html, /data\/report\.json/);
   assert.match(html, /document.addEventListener\('DOMContentLoaded'/);
@@ -25,9 +30,19 @@ test('migration page shows the proof, both disclaimers, and loads on open', () =
   assert.match(html, /id="main-content"/);
   assert.match(html, /aria-live="polite"/);
   assert.match(html, /<th scope="col">/);
-  assert.match(html, /\.skip-link:focus/);
+  assert.match(html, /data-theme-set="daylight"/);
+  assert.match(html, /data-theme-set="command-dark"/);
+  assert.match(html, /mycelium-b3a-theme/);
+  assert.match(html, /b3a\/b3a\.css/);
   assert.match(html, /Plans plus actions plus quarantined equals source rows/);
   assert.match(html, /Not in this sample extract/);
   assert.match(html, /Capability demo./);
   assert.match(html, /not affiliated with or endorsed by NCDIT or NCEM/);
+  assert.match(html, /SIMULATED DATA/);
+  assert.match(html, /Capability Demo \| Analyst View/);
+  assert.match(html, /id="sync-status"/);
+  assert.match(html, /id="error-banner"/);
+  assert.match(html, /b3a\/govcon\.js/);
+  assert.match(html, /MyceliumGovCon\.formatUtc/);
+  assert.match(html, /MyceliumGovCon\.confirmDestructive/);
 });

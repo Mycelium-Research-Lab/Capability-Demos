@@ -21,13 +21,25 @@ test('serves the inventory page and JSON report on localhost', async () => {
   const html = await page.text();
   assert.equal(page.status, 200);
   assert.match(html, /Statewide prioritized inventory/);
-  assert.match(html, /Capability demo/);
+  assert.match(html, /Capability demo./);
   assert.match(html, /href="#main-content"/);
   assert.match(html, /id="main-content"/);
 
   const api = await fetch(`http://127.0.0.1:${port}/api/report`);
   const body = await api.json();
   assert.equal(body.totalRows, 1);
+
+  const css = await fetch(`http://127.0.0.1:${port}/b3a/b3a.css`);
+  assert.equal(css.status, 200);
+  assert.match(await css.text(), /--accent: #0369a1/);
+  const themeJs = await fetch(`http://127.0.0.1:${port}/b3a/theme.js`);
+  assert.equal(themeJs.status, 200);
+  assert.match(await themeJs.text(), /mycelium-b3a-theme/);
+  const govconJs = await fetch(`http://127.0.0.1:${port}/b3a/govcon.js`);
+  assert.equal(govconJs.status, 200);
+  assert.match(await govconJs.text(), /confirmDestructive/);
+  const printCss = await fetch(`http://127.0.0.1:${port}/b3a/b3a.css`);
+  assert.match(await printCss.text(), /@media print/);
   server.close();
 });
 

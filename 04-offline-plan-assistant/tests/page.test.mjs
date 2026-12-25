@@ -15,8 +15,10 @@ test('roadmap page uses the shared report theme and loads on open', () => {
   assert.match(html, /id="main-content"/);
   assert.match(html, /aria-live="polite"/);
   assert.match(html, /<th scope="col">/);
-  assert.match(html, /background: #f4f1ea/);
-  assert.match(html, /background: #1d3b2d/);
+  assert.match(html, /data-theme-set="daylight"/);
+  assert.match(html, /data-theme-set="command-dark"/);
+  assert.match(html, /mycelium-b3a-theme/);
+  assert.match(html, /b3a\/b3a\.css/);
   assert.match(html, /id="counts"/);
   assert.match(html, /criticality-mission-essential/);
   assert.match(html, /criticality-important/);
@@ -29,4 +31,11 @@ test('roadmap page uses the shared report theme and loads on open', () => {
   assert.match(html, /The local files do not contain an answer to that question/);
   assert.match(html, /Capability demo./);
   assert.match(html, /not affiliated with or endorsed by NCDIT or NCEM/);
+  assert.match(html, /SIMULATED DATA/);
+  assert.match(html, /Capability Demo \| Analyst View/);
+  assert.match(html, /id="sync-status"/);
+  assert.match(html, /id="error-banner"/);
+  assert.match(html, /b3a\/govcon\.js/);
+  assert.match(html, /data-govcon-unsaved/);
+  assert.match(html, /MyceliumGovCon\.confirmDestructive/);
 });

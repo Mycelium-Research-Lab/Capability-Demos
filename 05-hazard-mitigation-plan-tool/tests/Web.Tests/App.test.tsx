@@ -298,7 +298,17 @@ describe('Hazard Risk Explorer (Full Stack Demo) frontend', () => {
     });
 
     expect(screen.getByRole('button', { name: /Sign in with Microsoft/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Daylight Technical/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Command Dark/i })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /Command Dark/i }));
+    expect(document.documentElement.getAttribute('data-theme')).toBe('command-dark');
+    expect(window.localStorage.getItem('mycelium-b3a-theme')).toBe('command-dark');
+    fireEvent.click(screen.getByRole('button', { name: /Daylight Technical/i }));
+    expect(document.documentElement.getAttribute('data-theme')).toBe('daylight');
+    expect(window.localStorage.getItem('mycelium-b3a-theme')).toBe('daylight');
     expect(screen.getByText(/Development personas stand in for Microsoft Entra ID on this machine\./i)).toBeInTheDocument();
+    expect(screen.getByText(/SIMULATED DATA/i)).toBeInTheDocument();
+    expect(screen.getByText(/Capability Demo \| Sign-in/i)).toBeInTheDocument();
     expect(screen.getByText(/Capability demo\./i)).toBeInTheDocument();
     expect(screen.getByText(/Jordan Avery/i)).toBeInTheDocument();
     expect(screen.getByText(/Maya Lin/i)).toBeInTheDocument();
@@ -319,6 +329,9 @@ describe('Hazard Risk Explorer (Full Stack Demo) frontend', () => {
       expect(screen.getByText('100 / 100')).toBeInTheDocument();
     });
 
+    expect(screen.getByText(/SIMULATED DATA/i)).toBeInTheDocument();
+    expect(screen.getByText(/Capability Demo \| Viewer View/i)).toBeInTheDocument();
+    expect(screen.getByText(/Offline-ready · Last synced/i)).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /Audit Log/i })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /Role Admin/i })).not.toBeInTheDocument();
 
@@ -326,7 +339,7 @@ describe('Hazard Risk Explorer (Full Stack Demo) frontend', () => {
     fireEvent.keyDown(countyPath, { key: 'Enter' });
 
     await waitFor(() => {
-      expect(screen.getByRole('complementary', { name: /New Hanover County Risk Profile/i })).toBeInTheDocument();
+      expect(screen.getByRole('dialog', { name: /New Hanover County Risk Profile/i })).toBeInTheDocument();
     });
 
     fireEvent.click(screen.getByRole('tab', { name: /Disasters/i }));

@@ -2,6 +2,7 @@ import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { tryServeB3a } from '../../shared/b3a/serve.mjs';
 import { answerOffline, buildRoadmap, loadRoadmapInputs } from './roadmap.mjs';
 import { draftOfflinePlanSection } from './assistant.mjs';
 
@@ -10,6 +11,7 @@ const demoRoot = path.resolve(__dirname, '..');
 
 export function createRoadmapServer() {
   return http.createServer((req, res) => {
+    if (tryServeB3a(req, res)) return;
     if (req.url === '/api/roadmap') {
       const { recoveryPlan, inventory } = loadRoadmapInputs();
       res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });

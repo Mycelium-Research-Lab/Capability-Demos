@@ -66,9 +66,12 @@ test('serves Demo 5 static checks on /api/audit', async () => {
   const server = createRecoveryServer();
   server.listen(0, '127.0.0.1');
   await once(server, 'listening');
-  const { port } = server.address();
-  const checks = await (await fetch(`http://127.0.0.1:${port}/api/audit`)).json();
-  assert.equal(checks.length, 7);
-  assert.equal(checks.every((check) => check.pass === true), true);
-  server.close();
+  try {
+    const { port } = server.address();
+    const checks = await (await fetch(`http://127.0.0.1:${port}/api/audit`)).json();
+    assert.equal(checks.length, 9);
+    assert.equal(checks.every((check) => check.pass === true), true);
+  } finally {
+    server.close();
+  }
 });

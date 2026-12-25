@@ -9,7 +9,9 @@ import {
   PROJECT_STATUSES,
   UserRole
 } from '../types';
-import { formatDate, formatUsd } from '../utils/formatters';
+import { formatDate, formatUsd, operatorError } from '../utils/formatters';
+import { ConfirmDialog } from './ConfirmDialog';
+import { EmptyState } from './EmptyState';
 
 interface MitigationTrackerProps {
   counties: CountySummary[];
@@ -72,6 +74,7 @@ export function MitigationTracker({
 
   const canCreateOrEdit = role === 'Analyst' || role === 'Admin';
   const canDelete = role === 'Admin';
+  const [deleteTarget, setDeleteTarget] = useState<MitigationProject | null>(null);
 
   const loadProjects = async () => {
     setLoading(true);
@@ -84,7 +87,7 @@ export function MitigationTracker({
       });
       setProjects(data);
     } catch (err) {
-      onNotify(err instanceof Error ? err.message : 'Failed to load mitigation projects');
+      onNotify(operatorError('MIT', err instanceof Error ? err.message : 'Failed to load mitigation projects').text);
     } finally {
       setLoading(false);
     }
@@ -94,6 +97,16 @@ export function MitigationTracker({
     void loadProjects();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [statusFilter, programFilter, countyFilter]);
+
+  useEffect(() => {
+    if (!modalOpen) return;
+    const onBeforeUnload = (event: BeforeUnloadEvent) => {
+      event.preventDefault();
+      event.returnValue = '';
+    };
+    window.addEventListener('beforeunload', onBeforeUnload);
+    return () => window.removeEventListener('beforeunload', onBeforeUnload);
+  }, [modalOpen]);
 
   const rememberTrigger = () => {
     triggerRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
@@ -245,17 +258,21 @@ export function MitigationTracker({
     }
   };
 
-  const handleDelete = async (p: MitigationProject) => {
-    if (!window.confirm(`Delete mitigation project "${p.title}" (${p.projectCode})? This action is audited.`)) {
-      return;
-    }
+  const handleDelete = (p: MitigationProject) => {
+    setDeleteTarget(p);
+  };
+
+  const confirmDelete = async () => {
+    const p = deleteTarget;
+    setDeleteTarget(null);
+    if (!p) return;
     try {
       await api.deleteProject(p.id);
       onNotify(`Deleted mitigation project ${p.projectCode}.`);
       await loadProjects();
       onDataChanged();
     } catch (err) {
-      onNotify(err instanceof Error ? err.message : 'Delete failed');
+      onNotify(operatorError('MIT', err instanceof Error ? err.message : 'Delete failed').text);
     }
   };
 
@@ -357,9 +374,23 @@ export function MitigationTracker({
 
       <div className="table-card">
         {loading ? (
-          <p className="loading-msg" role="status">Loading mitigation projects…</p>
+          <div className="table-card" role="status">
+            <span className="skeleton-line" />
+            <span className="skeleton-line" />
+            <p className="loading-msg">Loading mitigation projects…</p>
+          </div>
         ) : projects.length === 0 ? (
-          <p className="loading-msg">No mitigation projects match the current filters.</p>
+          <EmptyState
+            title="No mitigation projects match these filters"
+            body="Search, county, program, or status filters returned 0 rows."
+            actionLabel="Reset filters"
+            onAction={() => {
+              setSearch('');
+              setCountyFilter('');
+              setProgramFilter('All');
+              setStatusFilter('All');
+            }}
+          />
         ) : (
           <div className="table-scroll" tabIndex={0} aria-label="Mitigation project table">
             <table className="data-table">
@@ -637,6 +668,18 @@ export function MitigationTracker({
           </div>
         </div>
       )}
+      <ConfirmDialog
+        open={Boolean(deleteTarget)}
+        title="Delete mitigation project?"
+        body={
+          deleteTarget
+            ? `Delete "${deleteTarget.title}" (${deleteTarget.projectCode})? This cannot be undone in the demo snapshot.`
+            : ''
+        }
+        confirmLabel="Delete project"
+        onCancel={() => setDeleteTarget(null)}
+        onConfirm={() => void confirmDelete()}
+      />
     </section>
   );
 }

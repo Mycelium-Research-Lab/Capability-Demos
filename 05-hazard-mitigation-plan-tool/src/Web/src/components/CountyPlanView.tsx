@@ -1,4 +1,4 @@
-import { FormEvent, useEffect, useState } from 'react';
+import { FormEvent, useEffect, useMemo, useState } from 'react';
 import { FileText, Pencil, Save, X, Hammer } from 'lucide-react';
 import { api, downloadExportFile } from '../api/client';
 import {
@@ -8,7 +8,9 @@ import {
   PlanStatus,
   UserRole
 } from '../types';
-import { formatDate, formatUsd, getRiskTier } from '../utils/formatters';
+import { formatDate, formatUtcStamp, formatUsd, getRiskTier, operatorError } from '../utils/formatters';
+import { ConfirmDialog } from './ConfirmDialog';
+import { EmptyState } from './EmptyState';
 
 interface CountyPlanViewProps {
   role: UserRole;
@@ -44,6 +46,32 @@ export function CountyPlanView({
   const [summary, setSummary] = useState('');
 
   const canEdit = role === 'Analyst' || role === 'Admin';
+  const [leaveOpen, setLeaveOpen] = useState(false);
+  const [pendingFips, setPendingFips] = useState<string | null>(null);
+
+  const dirty = useMemo(() => {
+    if (!editing || !planDetail) return false;
+    const adoption = planDetail.adoptionDateUtc ? planDetail.adoptionDateUtc.slice(0, 10) : '';
+    const expiration = planDetail.expirationDateUtc ? planDetail.expirationDateUtc.slice(0, 10) : '';
+    return (
+      planTitle !== planDetail.planTitle ||
+      planStatus !== planDetail.status ||
+      adoptionDate !== adoption ||
+      expirationDate !== expiration ||
+      coordinator !== planDetail.planCoordinator ||
+      summary !== planDetail.executiveSummary
+    );
+  }, [editing, planDetail, planTitle, planStatus, adoptionDate, expirationDate, coordinator, summary]);
+
+  useEffect(() => {
+    const onBeforeUnload = (event: BeforeUnloadEvent) => {
+      if (!dirty) return;
+      event.preventDefault();
+      event.returnValue = '';
+    };
+    window.addEventListener('beforeunload', onBeforeUnload);
+    return () => window.removeEventListener('beforeunload', onBeforeUnload);
+  }, [dirty]);
 
   useEffect(() => {
     if (initialFips) {
@@ -60,7 +88,7 @@ export function CountyPlanView({
       });
       setPlans(data);
     } catch (err) {
-      onNotify(err instanceof Error ? err.message : 'Unable to load county plans');
+      onNotify(operatorError('PLAN', err instanceof Error ? err.message : 'Unable to load county plans').text);
     } finally {
       setLoadingList(false);
     }
@@ -80,7 +108,7 @@ export function CountyPlanView({
       setCoordinator(data.planCoordinator);
       setSummary(data.executiveSummary);
     } catch (err) {
-      onNotify(err instanceof Error ? err.message : 'Unable to load plan details');
+      onNotify(operatorError('PLAN', err instanceof Error ? err.message : 'Unable to load plan details').text);
     } finally {
       setLoadingDetail(false);
     }
@@ -117,7 +145,7 @@ export function CountyPlanView({
       onNotify(`Saved ${updated.countyName} County plan (${updated.status}).`);
       await loadPlans();
     } catch (err) {
-      setFormError(err instanceof Error ? err.message : 'Failed to save county plan');
+      setFormError(operatorError('PLAN', err instanceof Error ? err.message : 'Failed to save county plan').text);
     } finally {
       setSaving(false);
     }
@@ -134,16 +162,16 @@ export function CountyPlanView({
       );
       onNotify(`Exported ${planDetail.countyName} County Hazard Mitigation Plan to Word (.docx).`);
     } catch (err) {
-      onNotify(err instanceof Error ? err.message : 'Word export failed');
+      onNotify(operatorError('DOC', err instanceof Error ? err.message : 'Word export failed').text);
     } finally {
       setExportingWord(false);
     }
   };
 
   const statusBadgeClass = (st: string) => {
-    if (st === 'Approved') return 'badge text-bg-success';
-    if (st === 'Under Review') return 'badge text-bg-warning text-dark';
-    return 'badge text-bg-secondary';
+    if (st === 'Approved') return 'status-chip status-approved';
+    if (st === 'Under Review') return 'status-chip status-under-review';
+    return 'status-chip status-draft';
   };
 
   const approvedCount = plans.filter((p) => p.status === 'Approved').length;
@@ -245,7 +273,15 @@ export function CountyPlanView({
           <select
             className="form-select"
             value={selectedFips}
-            onChange={(e) => setSelectedFips(e.target.value)}
+            onChange={(e) => {
+              const next = e.target.value;
+              if (dirty) {
+                setPendingFips(next);
+                setLeaveOpen(true);
+                return;
+              }
+              setSelectedFips(next);
+            }}
           >
             {plans.map((p) => (
               <option key={p.countyFips} value={p.countyFips}>
@@ -267,7 +303,22 @@ export function CountyPlanView({
       )}
 
       {loadingList && plans.length === 0 ? (
-        <p className="loading-msg" role="status">Loading 100 county mitigation plans...</p>
+        <div className="table-card" role="status">
+          <span className="skeleton-line" />
+          <span className="skeleton-line" />
+          <p className="loading-msg">Loading 100 county mitigation plans...</p>
+        </div>
+      ) : plans.length === 0 ? (
+        <EmptyState
+          title="No county plans match these filters"
+          body="Change the status or search, or reset filters to see all 100 county plans."
+          actionLabel="Reset filters"
+          onAction={() => {
+            setStatusFilter('All');
+            setSearch('');
+            void loadPlans();
+          }}
+        />
       ) : loadingDetail || !planDetail ? (
         <p className="loading-msg" role="status">Loading selected county plan...</p>
       ) : (
@@ -423,7 +474,7 @@ export function CountyPlanView({
                     <div className="col-12 col-md-6">
                       <dt className="kpi-label">Last Updated</dt>
                       <dd className="muted small mb-0">
-                        {formatDate(planDetail.updatedAtUtc)} by {planDetail.updatedByEmail}
+                        {formatUtcStamp(planDetail.updatedAtUtc)} by {planDetail.updatedByEmail}
                       </dd>
                     </div>
                   </dl>
@@ -519,6 +570,22 @@ export function CountyPlanView({
           </div>
         </div>
       )}
+      <ConfirmDialog
+        open={leaveOpen}
+        title="Leave unsaved plan edits?"
+        body="You have unsaved county plan changes. Leave this county without saving?"
+        confirmLabel="Discard changes"
+        onCancel={() => {
+          setLeaveOpen(false);
+          setPendingFips(null);
+        }}
+        onConfirm={() => {
+          setLeaveOpen(false);
+          setEditing(false);
+          if (pendingFips) setSelectedFips(pendingFips);
+          setPendingFips(null);
+        }}
+      />
     </section>
   );
 }

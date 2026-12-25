@@ -2,9 +2,10 @@ import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { PAGES_BASE } from './pages-base.mjs';
 
 const site = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../site');
-const prefix = '/capability-demos';
+const prefix = PAGES_BASE;
 const types = {
   '.html': 'text/html; charset=utf-8',
   '.json': 'application/json; charset=utf-8',
@@ -12,7 +13,8 @@ const types = {
   '.css': 'text/css; charset=utf-8',
   '.txt': 'text/plain; charset=utf-8',
   '.svg': 'image/svg+xml',
-  '.geojson': 'application/geo+json'
+  '.geojson': 'application/geo+json',
+  '.woff2': 'font/woff2'
 };
 
 const server = http.createServer((req, res) => {
@@ -35,5 +37,5 @@ const server = http.createServer((req, res) => {
 });
 
 server.listen(4180, '127.0.0.1', () => {
-  console.log('Preview at http://127.0.0.1:4180/capability-demos/');
+  console.log(`Preview at http://127.0.0.1:4180${prefix}/`);
 });

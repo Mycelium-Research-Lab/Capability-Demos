@@ -9,15 +9,39 @@ export function formatNumber(n: number): string {
   return n.toLocaleString('en-US');
 }
 
+function pad(n: number): string {
+  return String(n).padStart(2, '0');
+}
+
+export function formatUtcStamp(iso: string | Date | null): string {
+  if (!iso) return '—';
+  const d = iso instanceof Date ? iso : new Date(iso);
+  if (Number.isNaN(d.getTime())) return '—';
+  return (
+    `${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1)}-${pad(d.getUTCDate())} ` +
+    `${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())} UTC`
+  );
+}
+
 export function formatDate(iso: string | null): string {
   if (!iso) return '-';
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return '-';
-  return d.toLocaleDateString('en-US', {
+  const day = d.toLocaleDateString('en-US', {
     year: 'numeric',
     month: 'short',
-    day: 'numeric'
+    day: 'numeric',
+    timeZone: 'UTC'
   });
+  return `${day} UTC`;
+}
+
+export function operatorError(prefix: string, message: string): { id: string; text: string } {
+  const id = `REF-${prefix}-${Math.floor(Math.random() * 0xffff)
+    .toString(16)
+    .toUpperCase()
+    .padStart(4, '0')}`;
+  return { id, text: `${message} Reference ID ${id}.` };
 }
 
 export interface RiskTierStyle {
@@ -29,59 +53,59 @@ export interface RiskTierStyle {
 }
 
 /**
- * Colorblind-safe sequential civic risk palette (deuteranopia/protanopia tested)
- * paired with explicit numeric thresholds and text ratings for WCAG 2.1 AA.
+ * 5-tier cartographic ramp: teal -> steel blue -> amber -> burnt orange -> crimson.
+ * Labels travel with every swatch.
  */
 export function getRiskTier(score: number): RiskTierStyle {
   if (score >= 78) {
     return {
       label: 'Very High',
-      fill: '#991B1B',
-      badgeBg: '#FEE2E2',
-      badgeText: '#7F1D1D',
-      border: '#991B1B'
+      fill: 'var(--risk-vh-fill)',
+      badgeBg: 'var(--crimson)',
+      badgeText: 'var(--on-crimson)',
+      border: 'var(--crimson)'
     };
   }
   if (score >= 60) {
     return {
       label: 'Relatively High',
-      fill: '#D95F02',
-      badgeBg: '#FFEDD5',
-      badgeText: '#7C2D12',
-      border: '#C2410C'
+      fill: 'var(--risk-rh-fill)',
+      badgeBg: 'var(--orange-well)',
+      badgeText: 'var(--orange)',
+      border: 'var(--orange)'
     };
   }
   if (score >= 42) {
     return {
       label: 'Relatively Moderate',
-      fill: '#E6AB02',
-      badgeBg: '#FEF3C7',
-      badgeText: '#78350F',
-      border: '#B45309'
+      fill: 'var(--risk-mod-fill)',
+      badgeBg: 'var(--amber-well)',
+      badgeText: 'var(--amber)',
+      border: 'var(--amber)'
     };
   }
   if (score >= 25) {
     return {
       label: 'Relatively Low',
-      fill: '#4393C3',
-      badgeBg: '#E0F2FE',
-      badgeText: '#0C4A6E',
-      border: '#0369A1'
+      fill: 'var(--risk-rl-fill)',
+      badgeBg: 'var(--cyan-well)',
+      badgeText: 'var(--cyan)',
+      border: 'var(--cyan)'
     };
   }
   return {
     label: 'Very Low',
-    fill: '#2166AC',
-    badgeBg: '#DBEAFE',
-    badgeText: '#1E3A8A',
-    border: '#1D4ED8'
+    fill: 'var(--risk-vl-fill)',
+    badgeBg: 'var(--green-well)',
+    badgeText: 'var(--green)',
+    border: 'var(--green)'
   };
 }
 
 export const RISK_LEGEND_TIERS = [
-  { min: 78, range: '78 - 100', label: 'Very High', color: '#991B1B' },
-  { min: 60, range: '60 - 77.9', label: 'Relatively High', color: '#D95F02' },
-  { min: 42, range: '42 - 59.9', label: 'Relatively Moderate', color: '#E6AB02' },
-  { min: 25, range: '25 - 41.9', label: 'Relatively Low', color: '#4393C3' },
-  { min: 0, range: '0 - 24.9', label: 'Very Low', color: '#2166AC' }
+  { min: 78, range: '78 - 100', label: 'Very High', color: 'var(--risk-vh-fill)' },
+  { min: 60, range: '60 - 77.9', label: 'Relatively High', color: 'var(--risk-rh-fill)' },
+  { min: 42, range: '42 - 59.9', label: 'Relatively Moderate', color: 'var(--risk-mod-fill)' },
+  { min: 25, range: '25 - 41.9', label: 'Relatively Low', color: 'var(--risk-rl-fill)' },
+  { min: 0, range: '0 - 24.9', label: 'Very Low', color: 'var(--risk-vl-fill)' }
 ];
