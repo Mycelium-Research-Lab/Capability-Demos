@@ -181,7 +181,10 @@ export function NorthCarolinaMap({
             style={{ transform: `scale(${zoom})`, transformOrigin: 'center center' }}
           >
             <g>
-              {projectedFeatures.map((feat) => {
+              {projectedFeatures
+                .slice()
+                .sort((a, b) => Number(a.fips === selectedFips) - Number(b.fips === selectedFips) || Number(a.fips === hoveredFips) - Number(b.fips === hoveredFips))
+                .map((feat) => {
                 const county = countyLookup.get(feat.fips);
                 const isFilteredOut = !county;
                 const score = county ? getMetricScore(county, metric) : 0;
@@ -189,16 +192,20 @@ export function NorthCarolinaMap({
                 const isSelected = selectedFips === feat.fips;
                 const isHovered = hoveredFips === feat.fips;
 
-                const fill = isFilteredOut ? '#CBD5E1' : tier.fill;
-                const stroke = isSelected ? '#0B2545' : isHovered ? '#102A43' : '#FFFFFF';
-                const strokeWidth = isSelected ? 2.4 : isHovered ? 1.6 : 0.75;
+                const fill = isFilteredOut ? 'var(--map-muted)' : tier.fill;
+                const stroke = isSelected
+                  ? 'var(--map-select)'
+                  : isHovered
+                    ? 'var(--map-select-halo)'
+                    : 'var(--map-stroke)';
+                const strokeWidth = isSelected ? 2.8 : isHovered ? 1.8 : 0.85;
 
                 return (
                   <path
                     key={feat.fips}
                     d={feat.d}
                     fill={fill}
-                    fillOpacity={isFilteredOut ? 0.35 : isHovered || isSelected ? 0.96 : 0.86}
+                    fillOpacity={isFilteredOut ? 0.4 : 1}
                     stroke={stroke}
                     strokeWidth={strokeWidth}
                     className={`county-path ${isSelected ? 'selected' : ''}`}
@@ -225,7 +232,19 @@ export function NorthCarolinaMap({
                 );
               })}
 
-              {/* Highlight active project counties with subtle indicator dots */}
+              {projectedFeatures
+                .filter((feat) => feat.fips === selectedFips)
+                .map((feat) => (
+                  <path
+                    key={`halo-${feat.fips}`}
+                    d={feat.d}
+                    fill="none"
+                    stroke="var(--map-select-halo)"
+                    strokeWidth={5}
+                    pointerEvents="none"
+                  />
+                ))}
+
               {projectedFeatures.map((feat) => {
                 const county = countyLookup.get(feat.fips);
                 if (!county || county.activeProjectCount === 0) return null;
@@ -234,12 +253,31 @@ export function NorthCarolinaMap({
                     key={`dot-${feat.fips}`}
                     cx={feat.center[0]}
                     cy={feat.center[1]}
-                    r={3.2}
-                    fill="#FFFFFF"
-                    stroke="#0B2545"
-                    strokeWidth={1.3}
+                    r={3.4}
+                    fill="var(--panel)"
+                    stroke="var(--map-select-halo)"
+                    strokeWidth={1.6}
                     pointerEvents="none"
                   />
+                );
+              })}
+
+              {projectedFeatures.map((feat) => {
+                const isSelected = selectedFips === feat.fips;
+                const isHovered = hoveredFips === feat.fips;
+                if (!isSelected && !isHovered) return null;
+                const county = countyLookup.get(feat.fips);
+                const label = county?.name ?? feat.name;
+                return (
+                  <text
+                    key={`label-${feat.fips}`}
+                    className="county-label"
+                    x={feat.center[0]}
+                    y={feat.center[1] - 8}
+                    textAnchor="middle"
+                  >
+                    {label}
+                  </text>
                 );
               })}
             </g>

@@ -96,7 +96,11 @@ export function CountyTableView({
               const tier = getRiskTier(score);
               const isSelected = c.fips === selectedFips;
               return (
-                <tr key={c.fips} className={isSelected ? 'selected-row' : undefined}>
+                <tr
+                  key={c.fips}
+                  className={isSelected ? 'selected-row' : undefined}
+                  aria-selected={isSelected}
+                >
                   <td>
                     <strong>{c.name}</strong> <span className="muted">({c.fips})</span>
                   </td>

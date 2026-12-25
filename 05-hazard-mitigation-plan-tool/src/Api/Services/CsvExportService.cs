@@ -135,9 +135,10 @@ public sealed class CsvExportService : ICsvExportService
         if (string.IsNullOrEmpty(value)) return "";
         // Guard against spreadsheet formula injection
         var sanitized = value.StartsWith('=') || value.StartsWith('+') || value.StartsWith('-') || value.StartsWith('@')
+            || value.StartsWith('\t') || value.StartsWith('\r')
             ? "'" + value
             : value;
-        if (sanitized.Contains(',') || sanitized.Contains('"') || sanitized.Contains('\n') || sanitized.Contains('\r'))
+        if (sanitized.Contains(',') || sanitized.Contains('"') || sanitized.Contains('\n') || sanitized.Contains('\r') || sanitized.Contains('\t'))
         {
             return $"\"{sanitized.Replace("\"", "\"\"")}\"";
         }

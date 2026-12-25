@@ -73,7 +73,7 @@ test('assigns a closure action, owner, and milestone to every gap', () => {
   assert.deepEqual(pay.dependsOn, ['SYS-DIR']);
   const ghostVendor = roadmap.items.find((item) => item.systemId === 'SYS-GHOST' && item.gap === 'Missing vendor');
   assert.equal(ghostVendor.milestone, 'Week 4');
-  assert.match(roadmap.disclaimer, /Capability demo/);
+  assert.match(roadmap.disclaimer, /Capability demo./);
 });
 
 test('answers from local context and refuses questions the files do not cover', () => {
@@ -81,7 +81,7 @@ test('answers from local context and refuses questions the files do not cover', 
   const corpus = fs.readFileSync(path.resolve(__dirname, '../corpus/recovery-method.md'), 'utf8');
   const rto = answerOffline('What is the RTO for Sample Identity Directory?', { recoveryPlan, roadmap, corpus });
   assert.match(rto.answer, /4 hours/);
-  assert.match(rto.answer, /Capability demo/);
+  assert.match(rto.answer, /Capability demo./);
   assert.equal(rto.outboundCalls, 0);
   const unknown = answerOffline('What is the weather in Paris?', { recoveryPlan, roadmap, corpus });
   assert.match(unknown.answer, /local files do not contain an answer/);

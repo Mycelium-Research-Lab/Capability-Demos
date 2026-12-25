@@ -13,5 +13,5 @@ NCDIT RFP Lite 41-900311 is an assessment, not a software build. Demo 1 is the s
 1. **Exact Target Stack:** `.NET 10` (`net10.0`), `EF Core 10`, `React 18`, `Bootstrap 5.3.x`, `SQL Server 2022`, `Microsoft Entra ID`, and `Windows Server 2022 + IIS` deployment support.
 2. **Real Public Data & County Coverage:** All 100 North Carolina counties (`FIPS 37001-37199`), FEMA NRI-aligned hazard profiles, and 986 real OpenFEMA disaster declarations.
 3. **Verifiable Quality:** Every demo includes automated tests (`xUnit`, `Vitest`, `node --test`), reproducible benchmark metrics (`05-hazard-mitigation-plan-tool/BENCHMARK-FINDINGS.md`), and zero unpinned high/critical package advisories.
-4. **Standards Alignment:** Built for **Section 508**, the **North Carolina Digital Accessibility and Usability Standard**, **WCAG 2.1 AA**, and **Acunetix / OWASP ZAP** zero Critical/High findings readiness.
+4. **Standards Alignment:** Built for **Section 508**, the **North Carolina Digital Accessibility and Usability Standard**, **WCAG 2.1 AA**, and **Acunetix / OWASP ZAP** zero Critical/High findings readiness. Internal self-assessment: `docs/VPAT-ACR.md` (not a certified third-party ACR).
 5. **Mandatory Disclaimer:** Every UI view, README, and exported Word plan carries `Capability demo.`

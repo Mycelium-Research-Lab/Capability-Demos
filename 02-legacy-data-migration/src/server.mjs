@@ -2,6 +2,7 @@ import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { tryServeB3a } from '../../shared/b3a/serve.mjs';
 import { migrateLegacyExtract, writeMigrationReports } from './migrate.mjs';
 import { insertPreview } from './insert-preview.mjs';
 
@@ -18,6 +19,7 @@ export function createMigrationServer({ loadReport } = {}) {
   });
 
   return http.createServer((req, res) => {
+    if (tryServeB3a(req, res)) return;
     if (req.url === '/api/report') {
       const report = readReport();
       res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });

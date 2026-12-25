@@ -29,7 +29,7 @@ These are independent capability demonstrations. They are not affiliated with or
 
 ## Published site
 
-The public site is https://joey-exe.github.io/capability-demos/. This private repository builds the same static pages on `main` as a CI artifact; GitHub Pages is not enabled here. The pages read the sample reports and the public county seed in the browser. Demos 1 through 4 show the sample reports. Demo 5 reads the public county seed and downloads Word and PDF reports in the browser. SQL Server, Entra ID, and edits still run from the local stack.
+The public site is https://mycelium-research-lab.github.io/Capability-Demos/. The pages read the sample reports and the public county seed in the browser. Demos 1 through 4 show the sample reports. Demo 5 reads the public county seed and downloads Word and PDF reports in the browser. SQL Server, Entra ID, and edits still run from the local stack.
 
 ## Quick start
 

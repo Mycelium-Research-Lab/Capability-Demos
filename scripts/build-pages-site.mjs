@@ -9,6 +9,7 @@ import { buildRecoveryPlan } from '../03-security-accessibility-pipeline/src/rec
 import { runStaticAccessibilityChecks } from '../03-security-accessibility-pipeline/axe/check-a11y-rules.mjs';
 import { buildRoadmap } from '../04-offline-plan-assistant/src/roadmap.mjs';
 import { draftOfflinePlanSection } from '../04-offline-plan-assistant/src/assistant.mjs';
+import { PAGES_BASE, VITE_PAGES_BASE } from './pages-base.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const site = path.join(root, 'site');
@@ -21,11 +22,18 @@ function writeFile(relativePath, contents) {
   fs.writeFileSync(full, contents);
 }
 
+function copyB3a(dest) {
+  fs.cpSync(path.join(root, 'shared/b3a'), dest, { recursive: true });
+}
+
 function copyPage(demoDir, folder) {
-  fs.copyFileSync(
-    path.join(root, demoDir, 'public/index.html'),
-    path.join(site, folder, 'index.html')
+  const html = fs.readFileSync(path.join(root, demoDir, 'public/index.html'), 'utf8');
+  const withBase = html.replace(
+    '<head>',
+    `<head>\n  <base href="${PAGES_BASE}/${folder}/">`
   );
+  writeFile(`${folder}/index.html`, withBase);
+  copyB3a(path.join(site, folder, 'b3a'));
 }
 
 fs.rmSync(site, { recursive: true, force: true });
@@ -72,6 +80,7 @@ fs.mkdirSync(path.join(site, '04'), { recursive: true });
 copyPage('04-offline-plan-assistant', '04');
 
 writeFile('index.html', hubPage());
+copyB3a(path.join(site, 'b3a'));
 writeFile('.nojekyll', '');
 
 fs.mkdirSync(path.dirname(bundlePath), { recursive: true });
@@ -85,7 +94,7 @@ const build = spawnSync('npm', ['run', 'build'], {
   env: {
     ...process.env,
     VITE_STATIC_DEMO: 'true',
-    VITE_BASE: '/capability-demos/05/'
+    VITE_BASE: VITE_PAGES_BASE
   },
   stdio: 'inherit',
   shell: process.platform === 'win32'
@@ -102,37 +111,105 @@ console.log('Static site written to site/');
 
 function hubPage() {
   return `<!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="daylight">
 <head>
   <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Capability demos</title>
-  <style>
-    :root { color-scheme: light; }
-    body { font-family: Georgia, serif; margin: 0; line-height: 1.4; background: #f4f1ea; color: #111; }
-    .wrap { max-width: 72rem; margin: 1.5rem; }
-    h1 { margin: 0.2rem 0 0.6rem; }
-    .skip-link { position: absolute; left: -999px; }
-    .skip-link:focus { left: 1rem; top: 1rem; background: #fff; color: #111; outline: 2px solid #111; padding: 0.4rem; }
-    ul { padding-left: 1.2rem; }
-    li { margin: 0.7rem 0; }
-    a { color: #1d3b2d; }
-    footer { margin-top: 2rem; }
-  </style>
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem('mycelium-b3a-theme');
+        if (t !== 'command-dark') t = 'daylight';
+        document.documentElement.setAttribute('data-theme', t);
+        document.documentElement.style.colorScheme = t === 'command-dark' ? 'dark' : 'light';
+      } catch (e) {
+        document.documentElement.setAttribute('data-theme', 'daylight');
+      }
+    })();
+  </script>
+  <base href="${PAGES_BASE}/">
+  <link rel="stylesheet" href="${PAGES_BASE}/b3a/b3a.css">
 </head>
-<body>
+<body class="report-page">
   <a class="skip-link" href="#main-content">Skip to main content</a>
-  <div class="wrap">
-    <header>
-      <p>Sample and public data. These pages run from files in the browser.</p>
+  <header class="command-bar">
+    <div class="command-bar-brand">
+      <span class="micro-label">MYC / NCDIT · NCEM</span>
+      <strong>Capability demos</strong>
+      <p class="command-bar-class">
+        <span class="class-mark">SIMULATED DATA</span>
+        <span aria-hidden="true">·</span>
+        <span class="class-role">Capability Demo | Catalog View</span>
+      </p>
+    </div>
+    <div class="command-bar-tools">
+      <p class="sync-status" id="sync-status">Offline-ready</p>
+    <div class="theme-switch" role="group" aria-label="Color theme">
+      <button type="button" class="theme-opt" data-theme-set="daylight" aria-pressed="true" aria-label="Daylight Technical" title="Daylight Technical">
+        <svg class="theme-icon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square" d="M12 2.75v1.8M12 19.45v1.8M2.75 12h1.8M19.45 12h1.8M5.22 5.22l1.27 1.27M17.51 17.51l1.27 1.27M5.22 18.78l1.27-1.27M17.51 6.49l1.27-1.27"/></svg>
+      </button>
+      <button type="button" class="theme-opt" data-theme-set="command-dark" aria-pressed="false" aria-label="Command Dark" title="Command Dark">
+        <svg class="theme-icon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" d="M15.35 3.9A8.5 8.5 0 1 0 20.1 14.2 6.7 6.7 0 0 1 15.35 3.9z"/></svg>
+      </button>
+    </div>
+    </div>
+  </header>
+  <p id="theme-status" class="sr-only" aria-live="polite">Theme: Daylight Technical</p>
+  <div class="wrap wrap-wide">
+    <header class="page-hero">
+      <p class="sim-banner">Simulated data. Not live agency data.</p>
+      <p class="page-hero-meta">5 demos · Static GitHub Pages · WCAG 2.1 AA · Section 508</p>
       <h1>Capability demos</h1>
+      <p>Sample and public data. These pages run from files in the browser.</p>
     </header>
     <main id="main-content">
-      <ul>
-        <li><a href="01/index.html">Demo 1: Statewide prioritized inventory</a></li>
-        <li><a href="02/index.html">Demo 2: Legacy data migration</a></li>
-        <li><a href="03/index.html">Demo 3: Recovery sequence and technical gaps</a></li>
-        <li><a href="04/index.html">Demo 4: Recovery roadmap and local questions</a></li>
-        <li><a href="05/index.html">Demo 5: Hazard Risk Explorer (Full Stack Demo)</a>. This copy reads the public county seed. Word and PDF reports download in the browser. SQL Server, Entra ID, and edits run on the local stack.</li>
+      <ul class="hub-grid">
+        <li>
+          <a class="hub-card" href="${PAGES_BASE}/01/index.html">
+            <span class="hub-card-index">01</span>
+            <div class="hub-card-tags"><span class="hub-tag">Inventory</span><span class="hub-tag">NCDIT</span></div>
+            <h2>Statewide prioritized inventory</h2>
+            <p>Prioritized critical processes and supporting systems.</p>
+            <div class="hub-card-stack"><span class="hub-stack">CSV</span><span class="hub-stack">Node</span></div>
+          </a>
+        </li>
+        <li>
+          <a class="hub-card" href="${PAGES_BASE}/02/index.html">
+            <span class="hub-card-index">02</span>
+            <div class="hub-card-tags"><span class="hub-tag">Migration</span><span class="hub-tag">NCEM</span></div>
+            <h2>Legacy data migration</h2>
+            <p>Normalizes county plan and mitigation-action rows.</p>
+            <div class="hub-card-stack"><span class="hub-stack">ETL</span><span class="hub-stack">Quarantine</span></div>
+          </a>
+        </li>
+        <li>
+          <a class="hub-card" href="${PAGES_BASE}/03/index.html">
+            <span class="hub-card-index">03</span>
+            <div class="hub-card-tags"><span class="hub-tag">Recovery</span><span class="hub-tag">508 / WCAG</span></div>
+            <h2>Recovery sequence and technical gaps</h2>
+            <p>Cycle-free recovery order and gap flags.</p>
+            <div class="hub-card-stack"><span class="hub-stack">Graph</span><span class="hub-stack">Axe</span></div>
+          </a>
+        </li>
+        <li>
+          <a class="hub-card" href="${PAGES_BASE}/04/index.html">
+            <span class="hub-card-index">04</span>
+            <div class="hub-card-tags"><span class="hub-tag">Roadmap</span><span class="hub-tag">Air-gap</span></div>
+            <h2>Recovery roadmap and local questions</h2>
+            <p>Gap closure actions and air-gapped Q&amp;A.</p>
+            <div class="hub-card-stack"><span class="hub-stack">Offline</span><span class="hub-stack">Local files</span></div>
+          </a>
+        </li>
+        <li>
+          <a class="hub-card" href="${PAGES_BASE}/05/index.html">
+            <span class="hub-card-index">05</span>
+            <div class="hub-card-tags"><span class="hub-tag">Flagship</span><span class="hub-tag">100 Counties</span></div>
+            <h2>Hazard Risk Explorer (Full Stack Demo)</h2>
+            <p>This copy reads the public county seed. Word and PDF reports download in the browser. SQL Server, Entra ID, and edits run on the local stack.</p>
+            <div class="hub-card-stack"><span class="hub-stack">React 18</span><span class="hub-stack">Bootstrap 5.3</span><span class="hub-stack">.NET 10</span></div>
+          </a>
+        </li>
       </ul>
     </main>
     <footer>
@@ -140,6 +217,8 @@ function hubPage() {
       <p>These are independent capability demonstrations. They are not affiliated with or endorsed by NCDIT or NCEM, and they don't use NCDIT or NCEM systems or data.</p>
     </footer>
   </div>
+  <script src="${PAGES_BASE}/b3a/theme.js"></script>
+  <script src="${PAGES_BASE}/b3a/govcon.js"></script>
 </body>
 </html>
 `;

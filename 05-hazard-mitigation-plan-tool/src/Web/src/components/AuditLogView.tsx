@@ -125,7 +125,7 @@ export function AuditLogView({ onNotify }: AuditLogViewProps) {
               <tbody>
                 {logs.map((l) => (
                   <tr key={l.id}>
-                    <td className="mono small">{new Date(l.timestampUtc).toISOString().replace('T', ' ').slice(0, 19)}</td>
+                    <td className="mono small">{new Date(l.timestampUtc).toISOString().replace('T', ' ').slice(0, 16).replace('Z', '')} UTC</td>
                     <td>
                       <strong>{l.actorName}</strong>
                       <div className="muted small">{l.actorEmail}</div>

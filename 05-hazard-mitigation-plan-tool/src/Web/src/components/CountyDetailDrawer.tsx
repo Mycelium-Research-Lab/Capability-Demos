@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { X, FileSpreadsheet, FileText, Flame, History, Hammer, GitCompare, BookOpen } from 'lucide-react';
 import { api, downloadExportFile } from '../api/client';
 import { CountyDetail } from '../types';
-import { formatDate, formatNumber, formatUsd, getRiskTier } from '../utils/formatters';
+import { formatDate, formatNumber, formatUsd, getRiskTier, operatorError } from '../utils/formatters';
 
 interface CountyDetailDrawerProps {
   fips: string | null;
@@ -30,12 +30,39 @@ export function CountyDetailDrawer({
   const [exporting, setExporting] = useState(false);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
 
+  const drawerRef = useRef<HTMLElement>(null);
+
   useLayoutEffect(() => {
     if (!fips) return;
     const active = document.activeElement;
     const previous = active instanceof HTMLElement || active instanceof SVGElement ? active : null;
     closeButtonRef.current?.focus();
+    const drawer = drawerRef.current;
+    const focusable = () =>
+      drawer
+        ? Array.from(
+            drawer.querySelectorAll<HTMLElement>(
+              'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+            )
+          )
+        : [];
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== 'Tab' || !drawer) return;
+      const items = focusable();
+      if (items.length === 0) return;
+      const first = items[0];
+      const last = items[items.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    };
+    drawer?.addEventListener('keydown', onKeyDown);
     return () => {
+      drawer?.removeEventListener('keydown', onKeyDown);
       previous?.focus();
     };
   }, [fips]);
@@ -59,7 +86,9 @@ export function CountyDetailDrawer({
       })
       .catch((err) => {
         if (!cancelled) {
-          setError(err instanceof Error ? err.message : 'Failed to load county details');
+          setError(
+            operatorError('CTY', err instanceof Error ? err.message : 'Failed to load county details').text
+          );
         }
       })
       .finally(() => {
@@ -93,7 +122,7 @@ export function CountyDetailDrawer({
       );
       onNotify(`Downloaded CSV risk profile for ${detail.name} County.`);
     } catch (err) {
-      onNotify(err instanceof Error ? err.message : 'CSV export failed');
+      onNotify(operatorError('CSV', err instanceof Error ? err.message : 'CSV export failed').text);
     } finally {
       setExporting(false);
     }
@@ -109,7 +138,7 @@ export function CountyDetailDrawer({
       );
       onNotify(`Downloaded PDF risk report for ${detail.name} County.`);
     } catch (err) {
-      onNotify(err instanceof Error ? err.message : 'PDF export failed');
+      onNotify(operatorError('PDF', err instanceof Error ? err.message : 'PDF export failed').text);
     } finally {
       setExporting(false);
     }
@@ -119,7 +148,10 @@ export function CountyDetailDrawer({
 
   return (
     <aside
+      ref={drawerRef}
       className="county-drawer"
+      role="dialog"
+      aria-modal="true"
       aria-label={detail ? `${detail.name} County Risk Profile` : 'County Risk Profile'}
     >
       <div className="drawer-header">

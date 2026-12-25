@@ -38,6 +38,18 @@ export function runStaticAccessibilityChecks() {
       pass: drawerTsx.includes('SVGElement') && drawerTsx.includes('closeButtonRef')
     },
     {
+      name: 'County drawer is a dialog with Tab trap and Escape',
+      pass:
+        drawerTsx.includes('role="dialog"') &&
+        drawerTsx.includes('aria-modal="true"') &&
+        drawerTsx.includes("event.key !== 'Tab'") &&
+        drawerTsx.includes("e.key === 'Escape'")
+    },
+    {
+      name: 'Classification chrome and skip link are on Sign-In',
+      pass: signInTsx.includes('SIMULATED DATA') && signInTsx.includes('href="#main-content"')
+    },
+    {
       name: 'Required disclaimer displayed on both Sign-In and App footer',
       pass:
         appTsx.includes('Capability demo.') &&

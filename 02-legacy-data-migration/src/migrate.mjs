@@ -25,7 +25,7 @@ const ACTION_STATUS_MAP = new Map([
 
 export function sanitizeText(value) {
   const trimmed = String(value ?? '').trim();
-  if (/^[=+\-@]/.test(trimmed)) {
+  if (/^[=+\-@\t\r]/.test(trimmed)) {
     return `'${trimmed}`;
   }
   return trimmed;

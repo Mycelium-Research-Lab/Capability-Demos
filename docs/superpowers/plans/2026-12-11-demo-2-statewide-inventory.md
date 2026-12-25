@@ -352,7 +352,7 @@ test('serves the inventory page and JSON report on localhost', async () => {
   const html = await page.text();
   assert.equal(page.status, 200);
   assert.match(html, /Statewide prioritized inventory/);
-  assert.match(html, /Capability demo/);
+  assert.match(html, /Capability demo./);
   assert.match(html, /href="#main-content"/);
   assert.match(html, /id="main-content"/);
 
