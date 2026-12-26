@@ -114,7 +114,8 @@ function extractRefs(pathname, body, contentType) {
     }
   }
   if (contentType.includes('javascript')) {
-    for (const match of text.matchAll(/["'](\/?Capability-Demos\/[^"']+)["']/g)) {
+    const escaped = prefix.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    for (const match of text.matchAll(new RegExp(`["'](${escaped}\\/[^"']+)["']`, 'g'))) {
       refs.add(match[1]);
     }
     for (const match of text.matchAll(/["']((?:\.\.?\/|\/)[^"']+\.(?:js|css|json|geojson|woff2|svg|png|txt))["']/g)) {
@@ -144,7 +145,7 @@ while (queue.length) {
 
 server.close();
 
-const wrongCase = [...visited].filter((p) => p.toLowerCase().startsWith('/capability-demos') && !p.startsWith(prefix));
+const wrongCase = [...visited].filter((p) => p.toLowerCase().startsWith(prefix.toLowerCase()) && !p.startsWith(prefix));
 
 if (missing.length || wrongCase.length) {
   console.error(JSON.stringify({ ok: false, missing, wrongCase, checked: visited.size }, null, 2));
